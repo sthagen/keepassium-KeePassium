@@ -42,6 +42,9 @@ extension UIColor {
     static var errorMessage: UIColor {
         return UIColor.systemRed
     }
+    static var errorTint: UIColor {
+        return errorMessage.withAlphaComponent(0.2)
+    }
     static var warningMessage: UIColor {
         return UIColor.systemOrange
     }
@@ -64,8 +67,6 @@ extension UIColor {
         return UIColor(named: "PasswordSymbols") ?? .systemRed
     }
 
-
-
     static let mfiKeyActionSheetIdleColor: UIColor = .white
 
     static let mfiKeyActionSheetTouchColor =
@@ -73,7 +74,6 @@ extension UIColor {
 
     static let mfiKeyActionSheetProcessingColor =
         UIColor(red: 118 / 255, green: 214 / 255, blue: 255 / 255, alpha: 1)
-
 
     static let systemRed = UIColor(red: 255 / 255, green: 59 / 255, blue: 48 / 255, alpha: 1)
     static let systemOrange = UIColor(red: 255 / 255, green: 149 / 255, blue: 0 / 255, alpha: 1)
@@ -83,4 +83,22 @@ extension UIColor {
     static let systemBlue = UIColor(red: 0 / 255, green: 122 / 255, blue: 255 / 255, alpha: 1)
     static let systemPurple = UIColor(red: 88 / 255, green: 86 / 255, blue: 214 / 255, alpha: 1)
     static let systemPink = UIColor(red: 255 / 255, green: 45 / 255, blue: 85 / 255, alpha: 1)
+}
+
+extension UIConfigurationColorTransformer {
+    static func selectionAware(
+        _ state: UICellConfigurationState
+    ) -> UIConfigurationColorTransformer {
+        return .init { color in
+            if state.isFocused || state.cellDropState == .targeted {
+                return .focusTint
+            } else if state.isSelected {
+                return .selectionTint
+            } else if state.isHighlighted {
+                return .systemFill
+            } else {
+                return color
+            }
+        }
+    }
 }

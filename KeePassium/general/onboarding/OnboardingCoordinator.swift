@@ -6,6 +6,7 @@
 //  by the Free Software Foundation: https://www.gnu.org/licenses/).
 //  For commercial licensing, please contact the author.
 
+import AuthenticationServices
 import KeePassiumLib
 import LocalAuthentication
 import UIKit
@@ -13,7 +14,6 @@ import UIKit
 protocol OnboardingCoordinatorDelegate: AnyObject {
     func didPressCreateDatabase(in coordinator: OnboardingCoordinator)
     func didPressAddExistingDatabase(in coordinator: OnboardingCoordinator)
-    func didPressConnectToServer(in coordinator: OnboardingCoordinator)
 }
 
 final class OnboardingCoordinator: BaseCoordinator {
@@ -123,11 +123,6 @@ final class OnboardingCoordinator: BaseCoordinator {
         onboardingStepsVC.onStateUpdate = { [weak self] onboardingStepsVC in
             self?._router.isModalInPresentation = !onboardingStepsVC.canSkipRemainingSteps
         }
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(sceneDidBecomeActive),
-            name: UIScene.didActivateNotification,
-            object: nil)
     }
 
     override func start() {
@@ -136,12 +131,12 @@ final class OnboardingCoordinator: BaseCoordinator {
     }
 
     private func startAppProtectionSetup() {
-        let passcodeInputVC = PasscodeInputVC.instantiateFromStoryboard()
+        let passcodeInputVC = PasscodeInputVC(mode: .setup)
         passcodeInputVC.delegate = self
-        passcodeInputVC.mode = .setup
-        passcodeInputVC.modalPresentationStyle = .formSheet
         passcodeInputVC.isCancelAllowed = true
-        _router.present(passcodeInputVC, animated: true, completion: nil)
+        let navVC = UINavigationController(rootViewController: passcodeInputVC)
+        navVC.modalPresentationStyle = .formSheet
+        _router.present(navVC, animated: true, completion: nil)
     }
 
     private func showNext() {
@@ -153,13 +148,14 @@ final class OnboardingCoordinator: BaseCoordinator {
 
 extension OnboardingCoordinator {
     private func startAutoFillSetup() {
-        let urlOpener = URLOpener(AppGroup.applicationShared)
-        urlOpener.open(url: URL.Prefs.autoFillPreferences) { [weak self, weak urlOpener] success in
-            if success {
-                self?.startAutoFillCheckTimer()
+        ASSettingsHelper.openCredentialProviderAppSettings { [weak self] error in
+            guard let self else { return }
+            if let error {
+                let message = (error as NSError).description
+                Diag.error("Failed to open system AutoFill settings [message: \(message)]")
+                _presenterForModals.showErrorAlert(error)
             } else {
-                Diag.error("Failed to open system AutoFill settings, falling back to online guide")
-                urlOpener?.open(url: URL.AppHelp.autoFillSetupGuide)
+                startAutoFillCheckTimer()
             }
         }
     }
@@ -175,8 +171,8 @@ extension OnboardingCoordinator {
         }
     }
 
-    @objc
-    private func sceneDidBecomeActive(_ notification: Notification) {
+    override func _didBecomeActive(_ notification: Notification) {
+        super._didBecomeActive(notification)
         checkIfAutoFillSetupComplete()
     }
 
@@ -333,6 +329,5 @@ extension LString {
             value: "Add Existing Database",
             comment: "Action/button"
         )
-        public static let connectToServerAction = LString.actionConnectToServer
     }
 }

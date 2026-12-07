@@ -26,8 +26,8 @@ final class EntryFieldEditorCoordinator: BaseCoordinator {
 
     private let databaseFile: DatabaseFile
     private let database: Database
-    private let parent: Group 
-    private let originalEntry: Entry? 
+    private let parent: Group
+    private let originalEntry: Entry?
 
     private var entry: Entry
     private var fields = [EditableField]()
@@ -159,12 +159,13 @@ final class EntryFieldEditorCoordinator: BaseCoordinator {
 
         let isURLChanged = originalEntry == nil || originalEntry?.resolvedURL != entry.resolvedURL
         let shouldDownloadFavicon =
-                isURLChanged
+                database is Database2
+                && isURLChanged
                 && !isIconModified()
                 && Settings.current.isAutoDownloadFaviconsEnabled
                 && Settings.current.isNetworkAccessAllowed
         if shouldDownloadFavicon,
-           let websiteURL = URL.from(malformedString: entry.resolvedURL)
+           let websiteURL = URL.normalized(from: entry.resolvedURL, for: .opening)
         {
             Diag.debug("Auto-downloading favicon")
             fieldEditorVC.isDownloadingFavicon = true
@@ -274,7 +275,7 @@ final class EntryFieldEditorCoordinator: BaseCoordinator {
             UIAction(title: userName, image: nil, handler: applyUserName)
         }
         let frequentNamesMenu = UIMenu.make(
-            reverse: false, 
+            reverse: false,
             options: .displayInline,
             children: frequentNamesMenuItems
         )
@@ -334,7 +335,7 @@ final class EntryFieldEditorCoordinator: BaseCoordinator {
         let iconPickerCoordinator = ItemIconPickerCoordinator(
             router: _router,
             databaseFile: databaseFile,
-            customFaviconUrl: URL.from(malformedString: entry.resolvedURL)
+            customFaviconUrl: URL.normalized(from: entry.resolvedURL, for: .opening)
         )
         iconPickerCoordinator.item = entry
         iconPickerCoordinator.delegate = self
@@ -489,13 +490,13 @@ extension EntryFieldEditorCoordinator: EntryFieldEditorDelegate {
 
     func didPressDownloadFavicon(for field: EditableField, in viewController: EntryFieldEditorVC) {
         guard let value = field.resolvedValue,
-              let url = URL.from(malformedString: value)
+              let url = URL.normalized(from: value, for: .opening)
         else {
             return
         }
 
         viewController.isDownloadingFavicon = true
-        refresh() 
+        refresh()
         downloadFavicon(for: url, in: viewController) { [weak self, weak viewController] image in
             guard let self, let viewController else { return }
             viewController.isDownloadingFavicon = false
@@ -648,7 +649,6 @@ extension EntryFieldEditorCoordinator: DatabaseSaving {
         return showDiagnostics
     }
 }
-
 
 extension Entry {
     public func applyPreservingHistory(to target: Entry, makeNewUUID: Bool) {

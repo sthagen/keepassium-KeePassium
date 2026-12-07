@@ -54,10 +54,9 @@ final class EntryFileViewerVC: TableViewControllerWithContextActions, Refreshabl
 
     private var canEditFiles = false
 
-    private var previewFilesBarButton: UIBarButtonItem! 
-    private var addFileBarButton: UIBarButtonItem! 
-    private var deleteFilesBarButton: UIBarButtonItem! 
-
+    private var previewFilesBarButton: UIBarButtonItem!
+    private var addFileBarButton: UIBarButtonItem!
+    private var deleteFilesBarButton: UIBarButtonItem!
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -80,10 +79,10 @@ final class EntryFileViewerVC: TableViewControllerWithContextActions, Refreshabl
         addFileBarButton.menu = makeAddAttachmentMenu()
 
         deleteFilesBarButton = UIBarButtonItem(
-            title: LString.actionDelete, 
+            title: LString.actionDelete,
             image: nil,
             primaryAction: nil,
-            menu: nil 
+            menu: nil
         )
         toolbarItems = [
             previewFilesBarButton,
@@ -116,9 +115,10 @@ final class EntryFileViewerVC: TableViewControllerWithContextActions, Refreshabl
     }
 
     func refresh(animated: Bool) {
+        attachments.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         editButtonItem.isEnabled = canEditFiles
         if animated {
-            tableView.reloadSections([0], with: .automatic) 
+            tableView.reloadSections([0], with: .automatic)
         } else {
             tableView.reloadData()
         }
@@ -155,7 +155,6 @@ final class EntryFileViewerVC: TableViewControllerWithContextActions, Refreshabl
         )
         return menu
     }
-
 
     override func numberOfSections(in tableView: UITableView) -> Int {
         return 1
@@ -242,7 +241,6 @@ final class EntryFileViewerVC: TableViewControllerWithContextActions, Refreshabl
         let isFileRow = !attachments.isEmpty && (indexPath.row < attachments.count)
         return isFileRow
     }
-
 
     override func getContextActionsForRow(
         at indexPath: IndexPath,
@@ -463,6 +461,7 @@ extension EntryFileViewerVC: UITableViewDragDelegate {
 
         let attachment = attachments[indexPath.row]
         let type = UTType(filenameExtension: (attachment.name as NSString).pathExtension)
+            ?? UTType.data
         do {
             let data: ByteArray
             if attachment.isCompressed {
@@ -470,7 +469,7 @@ extension EntryFileViewerVC: UITableViewDragDelegate {
             } else {
                 data = attachment.data
             }
-            let itemProvider = NSItemProvider(item: data.asData as NSData, typeIdentifier: type?.identifier)
+            let itemProvider = NSItemProvider(item: data.asData as NSData, typeIdentifier: type.identifier)
             itemProvider.suggestedName = attachment.name
             return [UIDragItem(itemProvider: itemProvider)]
         } catch {

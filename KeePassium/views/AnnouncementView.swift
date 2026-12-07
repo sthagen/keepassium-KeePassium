@@ -9,6 +9,7 @@
 import KeePassiumLib
 
 struct AnnouncementItem: Hashable {
+    var id: String
     var title: String?
     var body: String?
     var image: UIImage?
@@ -16,19 +17,11 @@ struct AnnouncementItem: Hashable {
     var onDidPressClose: ((AnnouncementView) -> Void)?
 
     func hash(into hasher: inout Hasher) {
-        hasher.combine(title)
-        hasher.combine(body)
-        hasher.combine(image)
-        hasher.combine(action)
-        hasher.combine(onDidPressClose.debugDescription)
+        hasher.combine(id)
     }
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.title == rhs.title
-            && lhs.body == rhs.body
-            && lhs.image == rhs.image
-            && lhs.action == rhs.action
-            && lhs.onDidPressClose.debugDescription == rhs.onDidPressClose.debugDescription
+        return lhs.id == rhs.id
     }
 }
 
@@ -116,7 +109,7 @@ final class AnnouncementView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-
+        directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
         setupSubviews()
     }
 
@@ -238,8 +231,8 @@ final class AnnouncementView: UIView {
             actionButtonSeparator.trailingAnchor
                 .constraint(equalTo: layoutMarginsGuide.trailingAnchor, constant: -8).activate()
 
-            actionButton.layoutMarginsGuide.topAnchor
-                .constraint(equalTo: actionButtonSeparator.bottomAnchor, constant: 12)
+            actionButton.topAnchor
+                .constraint(equalTo: actionButtonSeparator.bottomAnchor, constant: 4)
                 .activate()
             actionButton.leadingAnchor
                 .constraint(equalTo: imageTrailingAnchor, constant: imageTrailingAnchorConstant)

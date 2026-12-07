@@ -137,11 +137,6 @@ extension Credits {
                 url: URL(string: "https://github.com/Yubico/yubikit-ios")
             ),
             Credits(
-                title: LString.creditsTPInAppReceipt,
-                license: .mit,
-                url: URL(string: "https://github.com/tikhop/TPInAppReceipt")
-            ),
-            Credits(
                 title: LString.creditsSwiftDomainParser,
                 license: .mit,
                 url: URL(string: "https://github.com/Dashlane/SwiftDomainParser")
@@ -160,11 +155,6 @@ extension Credits {
                 title: LString.creditsToastSwift,
                 license: .mit,
                 url: URL(string: "https://github.com/scalessec/Toast-Swift")
-            ),
-            Credits(
-                title: LString.creditsWhatsNewKit,
-                license: .mit,
-                url: URL(string: "https://github.com/SvenTiigi/WhatsNewKit")
             ),
             Credits(
                 title: LString.creditsZxcvbn,
@@ -337,12 +327,6 @@ extension LString {
         value: "Yubico Mobile iOS SDK by Yubico AB",
         comment: "Item in the credits list"
     )
-    public static let creditsTPInAppReceipt = NSLocalizedString(
-        "[Credits/Item/tpInappReceipt]",
-        bundle: Bundle.main,
-        value: "TPInAppReceipt by Pavel Tikhonenko",
-        comment: "Item in the credits list"
-    )
     public static let creditsSwiftDomainParser = NSLocalizedString(
         "[Credits/Item/swiftDomainParser]",
         bundle: Bundle.main,
@@ -365,12 +349,6 @@ extension LString {
         "[Credits/Item/toastSwift]",
         bundle: Bundle.main,
         value: "Toast-Swift by Charles Scalesse",
-        comment: "Item in the credits list"
-    )
-    public static let creditsWhatsNewKit = NSLocalizedString(
-        "[Credits/Item/whatsNewKit]",
-        bundle: Bundle.main,
-        value: "WhatsNewKit by Sven Tiigi",
         comment: "Item in the credits list"
     )
     public static let creditsZxcvbn = NSLocalizedString(

@@ -38,7 +38,6 @@ class ValidatingTextField: UITextField {
 
     weak var validityDelegate: ValidatingTextFieldDelegate?
 
-
     @IBInspectable var invalidBackgroundColor: UIColor? = UIColor.red.withAlphaComponent(0.2)
 
     @IBInspectable var validBackgroundColor: UIColor? = UIColor.clear
@@ -53,6 +52,12 @@ class ValidatingTextField: UITextField {
     @IBInspectable var rightTextInset: CGFloat = 0.0 {
         didSet {
             layoutIfNeeded()
+        }
+    }
+
+    var alignmentOutsets: UIEdgeInsets = .zero {
+        didSet {
+            invalidateIntrinsicContentSize()
         }
     }
 
@@ -122,13 +127,23 @@ class ValidatingTextField: UITextField {
         let isValid = validityDelegate?.validatingTextFieldShouldValidate(self) ?? true
         if isValid {
             backgroundColor = validBackgroundColor
-        } else if wasValid ?? true { 
+        } else if wasValid ?? true {
             backgroundColor = invalidBackgroundColor
         }
         if (wasValid == nil) || (isValid != wasValid) {
             wasValid = isValid
             validityDelegate?.validatingTextField(self, validityDidChange: isValid)
         }
+    }
+
+    override var alignmentRectInsets: UIEdgeInsets {
+        let insets = super.alignmentRectInsets
+        return UIEdgeInsets(
+            top: insets.top - alignmentOutsets.top,
+            left: insets.left - alignmentOutsets.left,
+            bottom: insets.bottom - alignmentOutsets.bottom,
+            right: insets.right - alignmentOutsets.right
+        )
     }
 
     override func textRect(forBounds bounds: CGRect) -> CGRect {
@@ -144,20 +159,10 @@ class ValidatingTextField: UITextField {
 
 extension ValidatingTextField {
     #if targetEnvironment(macCatalyst)
-    override var focusEffect: UIFocusEffect? {
-        get {
-            UIFocusHaloEffect(
-                roundedRect: bounds,
-                cornerRadius: cornerRadius,
-                curve: .continuous)
-        }
-        set {
-        }
-    }
 
     @objc(_focusRingType)
     var focusRingType: UInt {
-        return 1 
+        return 1
     }
     #endif
 }

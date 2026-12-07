@@ -54,14 +54,12 @@ public class UsageMonitor {
         case .initialGracePeriod,
              .subscribed:
             return false
-        case .lapsed, 
-             .freeLightUse,
-             .freeHeavyUse,
+        case .lapsed,
+             .free,
              .fallback:
             return true
         }
     }
-
 
     @objc public func startInterval() {
         if isEnabled {
@@ -72,7 +70,7 @@ public class UsageMonitor {
     }
 
     public func refresh() {
-        guard startTime != nil else { return } 
+        guard startTime != nil else { return }
 
         stopInterval()
         startInterval()
@@ -82,7 +80,7 @@ public class UsageMonitor {
         guard let startTime else { return }
         let endTime = Date.now
         let secondsElapsed = abs(endTime.timeIntervalSince(startTime))
-        self.startTime = nil 
+        self.startTime = nil
 
         var history = loadHistoryData()
         let todaysIndex = daysSinceReferenceDate(date: endTime)
@@ -92,7 +90,6 @@ public class UsageMonitor {
 
         Diag.verbose(String(format: "Usage time added: %.1f s", secondsElapsed))
     }
-
 
     public func getAppUsageDuration(_ reportType: ReportType) -> TimeInterval {
         guard cachedUsageDurationNeedUpdate else {
@@ -118,7 +115,6 @@ public class UsageMonitor {
         }
         return days
     }
-
 
     private func loadHistoryData() -> DailyAppUsageHistory {
         guard let historyData = UserDefaults.appGroupShared.data(forKey: appUseDurationKey) else {

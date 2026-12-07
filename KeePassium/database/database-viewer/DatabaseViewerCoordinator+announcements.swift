@@ -40,8 +40,11 @@ extension DatabaseViewerCoordinator {
             announcements.append(orgLicenseAnnouncement)
         }
 
-        if let whatsNewAnnouncement = WhatsNewHelper.makeAnnouncement(
-            presenter: _topGroupViewer,
+        if let whatsNewAnnouncement = WhatsNewCoordinator.makeAnnouncement(
+            onDidPressShow: { [weak self] in
+                guard let self else { return }
+                _showWhatsNew(in: _topGroupViewer)
+            },
             completion: { [weak self] in self?.refresh(animated: true) }
         ) {
             announcements.append(whatsNewAnnouncement)
@@ -83,6 +86,7 @@ extension DatabaseViewerCoordinator {
             return nil
         }
         let announcement = AnnouncementItem(
+            id: "appProtectionSetup",
             title: LString.titleAppProtection,
             body: LString.appProtectionDescription,
             image: .symbol(.appProtection),
@@ -94,7 +98,7 @@ extension DatabaseViewerCoordinator {
             ),
             onDidPressClose: { [weak self] _ in
                 Settings.current.isHideAppLockSetupReminder = true
-                self?._updateAnnouncements()
+                self?.refresh(animated: true)
             }
         )
         return announcement
@@ -112,7 +116,7 @@ extension DatabaseViewerCoordinator {
                 handler: { [weak self] _ in
                     guard let self else { return }
                     delegate?.didPressReinstateDatabase(originalRef, in: self)
-                    _updateAnnouncements()
+                    refresh()
                 }
             )
         case .managedAccessDenied,
@@ -121,7 +125,9 @@ extension DatabaseViewerCoordinator {
              .internalError:
             recoveryAction = nil
         case .networkError,
-             .serverSideError:
+             .serverSideError,
+             .fileDoesNotExist,
+             .targetAlreadyExists:
             recoveryAction = nil
         case .timeout,
              .fileProviderDoesNotRespond,
@@ -142,6 +148,7 @@ extension DatabaseViewerCoordinator {
             recoveryAction = nil
         }
         return AnnouncementItem(
+            id: "fallbackDatabase",
             title: LString.databaseIsFallbackCopy,
             body: originalRef.error?.errorDescription,
             image: .symbol(.iCloudSlash),
@@ -153,6 +160,7 @@ extension DatabaseViewerCoordinator {
         for viewController: GroupViewerVC
     ) -> AnnouncementItem {
         return AnnouncementItem(
+            id: "readOnlyDatabase",
             title: nil,
             body: LString.databaseIsReadOnly,
         )
@@ -186,6 +194,7 @@ extension DatabaseViewerCoordinator {
         }
 
         return AnnouncementItem(
+            id: "pendingOperations",
             title: LString.titleUnsavedChanges,
             body: messages.joined(separator: "\n\n"),
             image: .symbol(.unsavedChanges, tint: .warningMessage),
@@ -203,6 +212,7 @@ extension DatabaseViewerCoordinator {
             return nil
         }
         return AnnouncementItem(
+            id: "incomingOTPAuthURL",
             title: LString.titleSetupVerificationOTPCode,
             body: LString.messageSelectEntryForOTPSetup,
             image: .symbol(.oneTimePassword),
@@ -222,6 +232,7 @@ extension DatabaseViewerCoordinator {
         }
 
         let announcement = AnnouncementItem(
+            id: "donation",
             title: nil,
             body: LString.tipBoxDescription2,
             image: .symbol(.heart)?.withTintColor(.systemRed, renderingMode: .alwaysOriginal),
@@ -229,12 +240,12 @@ extension DatabaseViewerCoordinator {
                 title: LString.tipBoxCallToAction2,
                 handler: { [weak self] _ in
                     self?._showTipBox()
-                    self?._updateAnnouncements()
+                    self?.refresh(animated: true)
                 }
             ),
             onDidPressClose: { [weak self] _ in
                 TipBox.registerTipBoxSeen()
-                self?._updateAnnouncements()
+                self?.refresh(animated: true)
             }
         )
         return announcement

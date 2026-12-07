@@ -6,6 +6,7 @@
 //  by the Free Software Foundation: https://www.gnu.org/licenses/).
 //  For commercial licensing, please contact the author.
 
+import AuthenticationServices
 import KeePassiumLib
 
 final class AutoFillSettingsCoordinator: BaseCoordinator {
@@ -21,16 +22,10 @@ final class AutoFillSettingsCoordinator: BaseCoordinator {
         super.start()
         _pushInitialViewController(autoFillSettingsVC, animated: true)
         applySettingsToVC()
-
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(sceneDidBecomeActive),
-            name: UIScene.didActivateNotification,
-            object: nil)
     }
 
-    @objc
-    private func sceneDidBecomeActive(_ notification: Notification) {
+    override func _didBecomeActive(_ notification: Notification) {
+        super._didBecomeActive(notification)
         refresh()
     }
 
@@ -69,18 +64,16 @@ extension AutoFillSettingsCoordinator {
     }
 
     private func openSystemAutoFillSettings() {
-        URLOpener(AppGroup.applicationShared).open(
-            url: URL.Prefs.autoFillPreferences,
-            completionHandler: { [weak self] success in
-                guard let self else { return }
-                if !success {
-                    Diag.error("Failed to open AutoFill setup page")
-                    HapticFeedback.play(.error)
-                    autoFillSettingsVC.setupState = .activationFailed
-                    refresh()
-                }
+        ASSettingsHelper.openCredentialProviderAppSettings { [weak self] error in
+            guard let self else { return }
+            if let error {
+                let message = (error as NSError).description
+                Diag.error("Failed to open system AutoFill settings [message: \(message)]")
+                HapticFeedback.play(.error)
+                autoFillSettingsVC.setupState = .activationFailed
+                refresh()
             }
-        )
+        }
     }
 
     private func showAutoFillSetupGuide() {

@@ -11,7 +11,7 @@ import StoreKit
 import UIKit
 
 class PremiumCoordinator: BaseCoordinator {
-    public static let desiredModalPresentationStyle = UIModalPresentationStyle.pageSheet
+    public static let desiredModalPresentationStyle = UIModalPresentationStyle.formSheet
 
     private let premiumManager: PremiumManager
     private let planPicker: PricingPlanPickerVC
@@ -21,7 +21,7 @@ class PremiumCoordinator: BaseCoordinator {
     private var hadSubscriptionBeforePurchase = false
 
     override init(router: NavigationRouter) {
-        planPicker = PricingPlanPickerVC.create()
+        planPicker = PricingPlanPickerVC()
         self.premiumManager = PremiumManager.shared
         super.init(router: router)
         planPicker.delegate = self
@@ -29,71 +29,61 @@ class PremiumCoordinator: BaseCoordinator {
 
     override func start() {
         super.start()
-        start(tryRestoringPurchasesFirst: false)
-    }
-
-    func start(tryRestoringPurchasesFirst: Bool) {
-        premiumManager.delegate = self
         _pushInitialViewController(planPicker, animated: true)
 
-        planPicker.isPurchaseEnabled = false
-
-        if tryRestoringPurchasesFirst {
-            restorePurchases()
-        } else {
-            refreshAvailableProducts()
-        }
+        planPicker.setStatus(.fetching)
+        refreshAvailableProducts()
     }
 
     public func stop(completion: (() -> Void)?) {
-        premiumManager.delegate = nil
         _router.pop(viewController: planPicker, animated: true, completion: completion)
     }
 
-    fileprivate func restorePurchases() {
-        premiumManager.restorePurchases()
-    }
-
     fileprivate func refreshAvailableProducts() {
-        premiumManager.requestAvailableProducts(ofKind: .premium) { [weak self] products, error in
+        planPicker.setStatus(.fetching)
+        Task { @MainActor [weak self] in
             guard let self else { return }
-
-            self.planPicker.isPurchaseEnabled = true
-
-            guard error == nil else {
-                self.planPicker.showMessage(error!.localizedDescription)
-                return
+            planPicker.setStatus(nil)
+            do {
+                let products = try await premiumManager.getAvailableProducts(ofKind: .premium)
+                availablePricingPlans = products.compactMap { PricingPlanFactory.make(for: $0) }
+                if availablePricingPlans.isEmpty {
+                    planPicker.setStatus(.idle(message: LString.errorNoPurchasesAvailable))
+                }
+                isProductsRefreshed = true
+                planPicker.refresh(animated: true)
+                planPicker.selectDefaultPlan(animated: false)
+            } catch {
+                planPicker.setStatus(.idle(message: error.localizedDescription))
             }
-
-            guard let products, products.count > 0 else {
-                let message = LString.errorNoPurchasesAvailable
-                self.planPicker.showMessage(message)
-                return
-            }
-            var availablePlans = products.compactMap { product in
-                return PricingPlanFactory.make(for: product)
-            }
-            availablePlans.append(FreePricingPlan()) 
-            self.isProductsRefreshed = true
-            self.availablePricingPlans = availablePlans
-            self.planPicker.refresh(animated: true)
-            self.planPicker.scrollToDefaultPlan(animated: false)
         }
     }
 
-    func setPurchasing(_ isPurchasing: Bool) {
-        planPicker.setPurchasing(isPurchasing)
+    private func restorePurchases() {
+        planPicker.setStatus(.restoringPurchases)
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            planPicker.setStatus(nil)
+            defer { Watchdog.shared.endIgnoringMinimization() }
+            do {
+                Watchdog.shared.ignoreMinimizationOnce()
+                try await premiumManager.restorePurchases()
+                onPurchaseRestoringFinish()
+            } catch StoreKitError.userCancelled {
+            } catch {
+                planPicker.showErrorAlert(error)
+            }
+        }
     }
 }
 
-extension PremiumCoordinator: PricingPlanPickerDelegate {
+extension PremiumCoordinator: PricingPlanPickerVC.Delegate {
     func getAvailablePlans() -> [PricingPlan] {
         return availablePricingPlans
     }
 
-    func didPressBuy(product: SKProduct, in viewController: PricingPlanPickerVC) {
-        setPurchasing(true)
-        premiumManager.purchase(product)
+    func didPressBuy(product: Product, in viewController: PricingPlanPickerVC) {
+        startPurchase(product)
     }
 
     func didPressCancel(in viewController: PricingPlanPickerVC) {
@@ -101,20 +91,20 @@ extension PremiumCoordinator: PricingPlanPickerDelegate {
     }
 
     func didPressRestorePurchases(in viewController: PricingPlanPickerVC) {
-        setPurchasing(true)
         restorePurchases()
     }
 
-    func didPressHelpLink(url: URL, at popoverAnchor: PopoverAnchor, in viewController: PricingPlanPickerVC) {
-        assert(childCoordinators.isEmpty)
-        URLOpener(viewController).open(url: url)
+    func didPressLearnMore(kind: PremiumInfoSheetVC.Kind, in viewController: PricingPlanPickerVC) {
+        let sheetVC = PremiumInfoSheetVC(kind: kind)
+        _router.push(sheetVC, animated: true, onPop: { [weak viewController] in
+            viewController?.restoreVoiceOverFocusToLearnMore()
+        })
     }
 }
 
-extension PremiumCoordinator: PremiumManagerDelegate {
-    func purchaseStarted(in premiumManager: PremiumManager) {
-        planPicker.showMessage(LString.statusPurchasing)
-        setPurchasing(true)
+extension PremiumCoordinator {
+    private func startPurchase(_ product: Product) {
+        planPicker.setStatus(.purchasing)
 
         let purchaseHistory = premiumManager.getPurchaseHistory()
         if let latestPremiumProduct = purchaseHistory.latestPremiumProduct,
@@ -128,18 +118,33 @@ extension PremiumCoordinator: PremiumManagerDelegate {
         }
 
         Watchdog.shared.ignoreMinimizationOnce()
+
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            planPicker.setStatus(nil)
+            do {
+                let outcome = try await premiumManager.purchase(product)
+                switch outcome {
+                case .success:
+                    onPurchaseSuccess(product)
+                    return
+                case .pending:
+                    planPicker.setStatus(.idle(message: LString.statusDeferredPurchase))
+                case .cancelled:
+                    break
+                }
+            } catch {
+                planPicker.showErrorAlert(error)
+            }
+            Watchdog.shared.endIgnoringMinimization()
+        }
     }
 
-    func purchaseSucceeded(
-        _ product: InAppProduct,
-        skProduct: SKProduct?,
-        in premiumManager: PremiumManager
-    ) {
-        setPurchasing(false)
-
+    private func onPurchaseSuccess(_ product: Product) {
         Watchdog.shared.ignoreMinimizationOnce()
 
-        if hadSubscriptionBeforePurchase && !product.isSubscription {
+        let isSubscription = InAppProduct(rawValue: product.id)?.isSubscription ?? false
+        if hadSubscriptionBeforePurchase && !isSubscription {
             showOngoingSubscriptionReminderAndDismiss()
         } else {
             stop(completion: {
@@ -152,22 +157,7 @@ extension PremiumCoordinator: PremiumManagerDelegate {
         }
     }
 
-    func purchaseDeferred(in premiumManager: PremiumManager) {
-        setPurchasing(false)
-        planPicker.showMessage(LString.statusDeferredPurchase)
-    }
-
-    func purchaseFailed(with error: Error, in premiumManager: PremiumManager) {
-        planPicker.showErrorAlert(error)
-        setPurchasing(false)
-    }
-
-    func purchaseCancelledByUser(in premiumManager: PremiumManager) {
-        setPurchasing(false)
-    }
-
-    func purchaseRestoringFinished(in premiumManager: PremiumManager) {
-        setPurchasing(false)
+    private func onPurchaseRestoringFinish() {
         switch premiumManager.status {
         case .subscribed,
              .fallback:
@@ -180,6 +170,17 @@ extension PremiumCoordinator: PremiumManagerDelegate {
         }
     }
 
+    private func showRestoreConfirmation() {
+        let successAlert = UIAlertController(
+            title: LString.titlePurchaseRestored,
+            message: LString.purchaseRestored,
+            preferredStyle: .alert)
+        successAlert.addAction(title: LString.actionOK) { [weak self] _ in
+            self?.stop(completion: nil)
+        }
+        planPicker.present(successAlert, animated: true, completion: nil)
+    }
+
     private func showOngoingSubscriptionReminderAndDismiss() {
         let ongoingSubscriptionAlert = UIAlertController(
             title: LString.titlePurchaseSuccess,
@@ -188,7 +189,7 @@ extension PremiumCoordinator: PremiumManagerDelegate {
         )
         ongoingSubscriptionAlert.addAction(
             title: LString.actionManageSubscriptions,
-            style: .default,
+            preferred: true,
             handler: { _ in
                 AppStoreHelper.openSubscriptionManagement()
             }
@@ -201,18 +202,6 @@ extension PremiumCoordinator: PremiumManagerDelegate {
             }
         )
         planPicker.present(ongoingSubscriptionAlert, animated: true, completion: nil)
-    }
-
-    private func showRestoreConfirmation() {
-        let successAlert = UIAlertController(
-            title: LString.titlePurchaseRestored,
-            message: LString.purchaseRestored,
-            preferredStyle: .alert)
-        let okAction = UIAlertAction(title: LString.actionOK, style: .default) { [weak self] _ in
-            self?.stop(completion: nil)
-        }
-        successAlert.addAction(okAction)
-        planPicker.present(successAlert, animated: true, completion: nil)
     }
 }
 

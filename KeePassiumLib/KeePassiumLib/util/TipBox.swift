@@ -54,8 +54,8 @@ final public class TipBox {
         }
     }
 
-    public static func registerPurchase(amount: NSDecimalNumber, locale: Locale) {
-        totalAmount = totalAmount + amount.doubleValue
+    public static func registerPurchase(amount: Decimal, locale: Locale) {
+        totalAmount = totalAmount + (amount as NSDecimalNumber).doubleValue
         lastPurchaseDate = Date.now
         lastSeenDate = Date.now
         currencyCode = locale.currency?.identifier
@@ -75,14 +75,8 @@ final public class TipBox {
                 return false // don't annoy "recent" version purchasers
             }
             suggestionInterval = 6 * .month
-        case .freeLightUse:
+        case .free:
             suggestionInterval = 3 * .month
-        case .freeHeavyUse:
-            if totalAmount > 0 {
-                suggestionInterval = 3 * .month
-            } else {
-                suggestionInterval = 1 * .month
-            }
         }
 
         let lastSuggestionDate = lastSeenDate ?? Settings.current.firstLaunchTimestamp

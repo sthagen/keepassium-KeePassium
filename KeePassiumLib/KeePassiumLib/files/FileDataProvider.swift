@@ -41,9 +41,11 @@ extension FileDataProvider {
         coordinateFileOperation(
             accessCoordinator: dataSource.getAccessCoordinator(),
             intent: .readingIntent(with: fileURL, options: [.withoutChanges]),
-            fileProvider: FileProvider.find(for: fileURL), 
+            fileProvider: FileProvider.find(for: fileURL),
             timeout: Timeout(duration: FileDataProvider.defaultTimeoutDuration),
             queue: operationQueue,
+            completionQueue: completionQueue,
+            onFailure: { completion(.failure($0)) },
             fileOperation: { url in
                 assert(operationQueue.isCurrent)
                 defer {
@@ -67,9 +69,7 @@ extension FileDataProvider {
                         completion(.failure(fileAccessError))
                     }
                 }
-            },
-            completionQueue: completionQueue,
-            completion: completion
+            }
         )
     }
 
@@ -78,8 +78,17 @@ extension FileDataProvider {
         canUseCache: Bool,
         timeout: Timeout,
         completionQueue: OperationQueue? = nil,
-        completion: @escaping FileOperationCompletion<FileInfo>
+        completion externalCompletion: @escaping (FileOperationResult<FileInfo>) -> Bool
     ) {
+        let wrappedCompletion: FileOperationCompletion<FileInfo> = { result in
+            let shouldUpdateReference = externalCompletion(result)
+            if shouldUpdateReference,
+               case let .success(fileInfo) = result
+            {
+                fileRef.setCachedInfo(fileInfo)
+            }
+        }
+
         if canUseCache,
            let fileURL = fileRef.url
         {
@@ -89,7 +98,7 @@ extension FileDataProvider {
                 canUseCache: true,
                 timeout: timeout,
                 completionQueue: completionQueue,
-                completion: completion
+                completion: wrappedCompletion
             )
             return
         }
@@ -106,12 +115,12 @@ extension FileDataProvider {
                     canUseCache: canUseCache,
                     timeout: timeout,
                     completionQueue: completionQueue,
-                    completion: completion
+                    completion: wrappedCompletion
                 )
             case .failure(let fileAccessError):
                 Diag.error("Failed to resolve file reference [message: \(fileAccessError.localizedDescription)]")
                 completionQueue.addOperation {
-                    completion(.failure(fileAccessError))
+                    wrappedCompletion(.failure(fileAccessError))
                 }
             }
         }
@@ -140,6 +149,8 @@ extension FileDataProvider {
             fileProvider: fileProvider,
             timeout: timeout,
             queue: operationQueue,
+            completionQueue: completionQueue,
+            onFailure: { completion(.failure($0)) },
             fileOperation: { coordinatedURL in
                 assert(operationQueue.isCurrent)
                 defer {
@@ -157,9 +168,7 @@ extension FileDataProvider {
                     completionQueue: completionQueue,
                     completion: completion
                 )
-            },
-            completionQueue: completionQueue,
-            completion: completion
+            }
         )
     }
 
@@ -216,6 +225,8 @@ extension FileDataProvider {
             fileProvider: fileProvider,
             timeout: timeout,
             queue: operationQueue,
+            completionQueue: completionQueue,
+            onFailure: { completion(.failure($0)) },
             fileOperation: { coordinatedURL in
                 assert(operationQueue.isCurrent)
                 defer {
@@ -231,9 +242,7 @@ extension FileDataProvider {
                     completionQueue: completionQueue,
                     completion: completion
                 )
-            },
-            completionQueue: completionQueue,
-            completion: completion
+            }
         )
     }
 
@@ -261,6 +270,8 @@ extension FileDataProvider {
             fileProvider: fileProvider,
             timeout: timeout,
             queue: operationQueue,
+            completionQueue: completionQueue,
+            onFailure: { completion(.failure($0)) },
             fileOperation: { coordintedURL in
                 assert(operationQueue.isCurrent)
                 defer {
@@ -277,49 +288,51 @@ extension FileDataProvider {
                     completionQueue: completionQueue,
                     completion: completion
                 )
-            },
-            completionQueue: completionQueue,
-            completion: completion
+            }
         )
     }
 }
 
-
 extension FileDataProvider {
-    private static func coordinateFileOperation<T>(
+    private final class FirstClaim: @unchecked Sendable {
+        private let lock = NSLock()
+        private var isClaimed = false
+        func tryClaim() -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            if isClaimed {
+                return false
+            }
+            isClaimed = true
+            return true
+        }
+    }
+
+    private static func coordinateFileOperation(
         accessCoordinator: FileAccessCoordinator,
         intent: NSFileAccessIntent,
         fileProvider: FileProvider?,
         timeout: Timeout,
         queue: OperationQueue,
-        fileOperation: @escaping (URL) -> Void,
         completionQueue: OperationQueue,
-        completion: @escaping FileOperationCompletion<T>
+        onFailure: @escaping (FileAccessError) -> Void,
+        fileOperation: @escaping (URL) -> Void
     ) {
-        var hasStartedCoordinating = false
-        var hasTimedOut = false
+        let claim = FirstClaim()
         coordinatorSyncQueue.asyncAfter(deadline: timeout.deadline) {
-            if hasStartedCoordinating {
+            guard claim.tryClaim() else {
                 return
             }
-            hasTimedOut = true
             accessCoordinator.cancel()
             completionQueue.addOperation {
                 Diag.error("File coordination timed out")
-                completion(.failure(.timeout(fileProvider: fileProvider)))
+                onFailure(.timeout(fileProvider: fileProvider))
             }
         }
 
         accessCoordinator.coordinate(with: [intent], queue: queue) { coordinatorError in
             assert(queue.isCurrent)
-            let canContinue = coordinatorSyncQueue.sync(execute: { () -> Bool in
-                if hasTimedOut {
-                    return false
-                }
-                hasStartedCoordinating = true
-                return true
-            })
-            guard canContinue else {
+            guard claim.tryClaim() else {
                 Diag.debug("File coordination timed out")
                 return
             }
@@ -328,11 +341,10 @@ extension FileDataProvider {
                 completionQueue.addOperation {
                     let nsError = coordinatorError as NSError
                     Diag.error("File coordination failed [message: \(nsError.debugDescription)]")
-                    let fileAccessError = FileAccessError.make(
+                    onFailure(FileAccessError.make(
                         from: nsError,
                         fileName: intent.url.lastPathComponent,
-                        fileProvider: fileProvider)
-                    completion(.failure(fileAccessError))
+                        fileProvider: fileProvider))
                 }
                 return
             }

@@ -22,6 +22,7 @@ public final class ManagedAppConfig: NSObject {
         case keepKeyFileAssociations
         case keepHardwareKeyAssociations
         case protectKeyFileInput
+        case protectHardwareKeyInput
         case lockAllDatabasesOnFailedPasscode
         case appLockTimeout
         case lockAppOnLaunch
@@ -45,6 +46,7 @@ public final class ManagedAppConfig: NSObject {
         case minimumDatabasePasswordLength
         case requireAppPasscodeSet
         case allowPasswordAudit
+        case allowCredentialImport
         case allowFaviconDownload
         case allowDatabaseEncryptionSettings
         case allowDatabasePrint
@@ -154,6 +156,7 @@ extension ManagedAppConfig {
              .keepKeyFileAssociations,
              .keepHardwareKeyAssociations,
              .protectKeyFileInput,
+             .protectHardwareKeyInput,
              .lockAllDatabasesOnFailedPasscode,
              .lockAppOnLaunch,
              .lockDatabasesOnTimeout,
@@ -168,6 +171,7 @@ extension ManagedAppConfig {
              .hideAppLockSetupReminder,
              .requireAppPasscodeSet,
              .allowPasswordAudit,
+             .allowCredentialImport,
              .allowFaviconDownload,
              .allowDatabaseEncryptionSettings,
              .allowDatabasePrint,
@@ -231,6 +235,7 @@ extension ManagedAppConfig {
              .keepKeyFileAssociations,
              .keepHardwareKeyAssociations,
              .protectKeyFileInput,
+             .protectHardwareKeyInput,
              .lockAllDatabasesOnFailedPasscode,
              .lockAppOnLaunch,
              .lockDatabasesOnTimeout,
@@ -245,6 +250,7 @@ extension ManagedAppConfig {
              .hideAppLockSetupReminder,
              .requireAppPasscodeSet,
              .allowPasswordAudit,
+             .allowCredentialImport,
              .allowFaviconDownload,
              .allowDatabaseEncryptionSettings,
              .allowDatabasePrint,

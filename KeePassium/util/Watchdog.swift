@@ -37,7 +37,11 @@ class Watchdog {
     private var appLockTimer: Timer?
     private var databaseLockTimer: Timer?
     private var isIgnoringMinimizationOnce = false
-    public private(set) var isFirstLaunchAfterRestart = false
+
+    private var isAppActive = true
+
+    private var cachedBootTimestamp: Date?
+    private var needsSavingBootTimestamp = false
 
     init() {
         NotificationCenter.default.addObserver(
@@ -69,27 +73,42 @@ class Watchdog {
                 object: nil)
             NotificationCenter.default.addObserver(
                 self,
-                selector: #selector(macWindowDidResignKey),
-                name: Notification.Name.nsWindowDidResignKeyNotificationName,
+                selector: #selector(macAppDidBecomeActive),
+                name: Notification.Name.nsApplicationDidBecomeActiveNotificationName,
+                object: nil)
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(macAppDidResignActive),
+                name: Notification.Name.nsApplicationDidResignActiveNotificationName,
                 object: nil)
         #endif
     }
 
     @objc private func sceneDidBecomeActive(_ notification: Notification) {
+        Diag.debug("UIScene did activate")
+        if ProcessInfo.isRunningOnMac {
+            return
+        }
         didBecomeActive()
     }
 
-    @objc private func macWindowDidBecomeKey(_notification: Notification) {
-        Diag.debug("Mac window did become key")
+    #if targetEnvironment(macCatalyst)
+    @objc private func macAppDidBecomeActive(_ notification: Notification) {
+        Diag.debug("NSApplication did become active")
         didBecomeActive()
+    }
+
+    @objc private func macAppDidResignActive(_ notification: Notification) {
+        Diag.debug("NSApplication did resign active")
+        willResignActive()
+    }
+    #endif
+
+    @objc private func macWindowDidBecomeKey(_notification: Notification) {
+        Diag.debug("NSWindow did become key")
         DispatchQueue.main.async {
             self.restart()
         }
-    }
-
-    @objc private func macWindowDidResignKey(_notification: Notification) {
-        Diag.debug("Mac window did resign key")
-        willResignActive()
     }
 
     @objc private func macScreenDidUnlock(_notification: Notification) {
@@ -99,6 +118,7 @@ class Watchdog {
 
     internal func didBecomeActive() {
         Diag.debug("Scene did become active")
+        isAppActive = true
         restartAppTimer()
         restartDatabaseTimer()
         if isIgnoringMinimizationOnce {
@@ -114,6 +134,10 @@ class Watchdog {
     }
 
     @objc private func sceneWillResignActive(_ notification: Notification) {
+        Diag.debug("UIScene will deactivate")
+        if ProcessInfo.isRunningOnMac {
+            return
+        }
         willResignActive()
     }
 
@@ -135,6 +159,7 @@ class Watchdog {
 
     internal func willResignActive() {
         Diag.debug("Scene will resign active")
+        isAppActive = false
         guard let delegate else { return }
         delegate.showAppCover(self)
         if delegate.isAppLocked { return }
@@ -161,7 +186,6 @@ class Watchdog {
         databaseLockTimer = nil
     }
 
-
     @objc private func maybeLockSomething() {
         maybeLockApp()
         maybeLockDatabase()
@@ -174,8 +198,18 @@ class Watchdog {
     }
 
     open func ignoreMinimizationOnce() {
+        #if !targetEnvironment(macCatalyst)
         assert(!isIgnoringMinimizationOnce)
+        #endif
         isIgnoringMinimizationOnce = true
+    }
+
+    open func endIgnoringMinimization() {
+        guard isIgnoringMinimizationOnce,
+              isAppActive
+        else { return }
+        Diag.debug("Ignoring minimization was unused, cancelled")
+        isIgnoringMinimizationOnce = false
     }
 
     open func restart() {
@@ -197,7 +231,7 @@ class Watchdog {
 
         let timeout = Settings.current.appLockTimeout
         switch timeout {
-        case .never: 
+        case .never:
             return false
         case .immediately:
             return true
@@ -241,24 +275,57 @@ class Watchdog {
     private func hasRebootedSinceLastTime() -> Bool {
         guard let currentBootTimestamp = UIDevice.current.bootTime() else {
             Diag.warning("Cannot get boot time, assuming changed")
-            isFirstLaunchAfterRestart = true
             return true
         }
+
+        if let cachedBootTimestamp {
+            let bootTimeChanged = abs(currentBootTimestamp.distance(to: cachedBootTimestamp)) >= 1
+            if bootTimeChanged {
+                Diag.info("Boot time changed due to system clock change, updating")
+                needsSavingBootTimestamp = true
+            }
+            if needsSavingBootTimestamp {
+                saveBootTimestamp(currentBootTimestamp)
+            }
+            return false
+        }
+
+        let storedBootTimestamp: Date?
         do {
-            guard let storedBootTimestamp = try Keychain.shared.getDeviceBootTimestamp() else {
-                try Keychain.shared.setDeviceBootTimestamp(currentBootTimestamp)
-                return false
-            }
-            if abs(currentBootTimestamp.timeIntervalSince(storedBootTimestamp)) < 1 {
-                return false
-            }
-            try Keychain.shared.setDeviceBootTimestamp(currentBootTimestamp)
-            isFirstLaunchAfterRestart = true
-            return true
+            storedBootTimestamp = try Keychain.shared.getDeviceBootTimestamp()
+        } catch KeychainError.keychainLocked {
+            Diag.debug("Keychain is not accessible, postponing reboot check")
+            return false
         } catch {
-            Diag.error("Keychain access error, assuming boot time changed")
-            isFirstLaunchAfterRestart = true
+            Diag.error("Keychain access error, assuming reboot [message: \(error.localizedDescription)]")
+            saveBootTimestamp(currentBootTimestamp)
             return true
+        }
+
+        guard let storedBootTimestamp else {
+            Diag.debug("First run, assuming not rebooted")
+            saveBootTimestamp(currentBootTimestamp)
+            return false
+        }
+        cachedBootTimestamp = storedBootTimestamp
+        if abs(currentBootTimestamp.distance(to: storedBootTimestamp)) < 1 {
+            return false
+        }
+        saveBootTimestamp(currentBootTimestamp)
+        return true
+    }
+
+    private func saveBootTimestamp(_ timestamp: Date) {
+        cachedBootTimestamp = timestamp
+        do {
+            try Keychain.shared.setDeviceBootTimestamp(timestamp)
+            needsSavingBootTimestamp = false
+        } catch KeychainError.keychainLocked {
+            Diag.debug("Keychain is not accessible, postponing boot time saving")
+            needsSavingBootTimestamp = true
+        } catch {
+            Diag.error("Failed to save boot time [message: \(error.localizedDescription)]")
+            needsSavingBootTimestamp = true
         }
     }
 

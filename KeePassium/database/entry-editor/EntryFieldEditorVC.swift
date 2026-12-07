@@ -65,6 +65,7 @@ final class EntryFieldEditorVC: UITableViewController, Refreshable {
 
     private weak var iconButton: UIButton?
 
+    private var cellHeightCache = [ObjectIdentifier: CGFloat]()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -236,12 +237,11 @@ final class EntryFieldEditorVC: UITableViewController, Refreshable {
         return UIMenu(title: LString.fieldOTP, image: .symbol(.oneTimePassword), children: actions)
     }
 
-
     private func confirmOverwritingOTPConfig(completion: @escaping () -> Void) {
         guard let otpField = fields.first(where: { $0.internalName == EntryField.otp }),
               let value = otpField.value,
               !value.isEmpty
-        else { 
+        else {
             completion()
             return
         }
@@ -373,6 +373,23 @@ final class EntryFieldEditorVC: UITableViewController, Refreshable {
             didPressDeleteField(at: indexPath)
         }
     }
+
+    override func tableView(
+        _ tableView: UITableView,
+        willDisplay cell: UITableViewCell,
+        forRowAt indexPath: IndexPath
+    ) {
+        let field = fields[indexPath.row]
+        cellHeightCache[ObjectIdentifier(field)] = cell.frame.height
+    }
+
+    override func tableView(
+        _ tableView: UITableView,
+        estimatedHeightForRowAt indexPath: IndexPath
+    ) -> CGFloat {
+        let field = fields[indexPath.row]
+        return cellHeightCache[ObjectIdentifier(field)] ?? tableView.estimatedRowHeight
+    }
 }
 
 extension EntryFieldEditorVC {
@@ -398,7 +415,7 @@ extension EntryFieldEditorVC {
             cell = configureNonFixedFieldCell(field: field, tableView: tableView, at: indexPath)
         }
         cell.delegate = self
-        cell.validate() 
+        cell.validate()
         return cell
     }
 
@@ -691,7 +708,7 @@ extension EntryFieldEditorVC: EditableFieldCellDelegate {
         }
 
         if let urlField = fields.first(where: { $0.internalName == EntryField.url }),
-           URL.from(malformedString: urlField.resolvedValue ?? "") != nil
+           URL.normalized(from: urlField.resolvedValue ?? "", for: .opening) != nil
         {
         } else {
             faviconDownloadAttributes.insert(.disabled)

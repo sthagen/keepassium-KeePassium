@@ -33,7 +33,7 @@ final class MainSettingsVC: BaseSettingsViewController<MainSettingsVC.Section> {
     }
 
     weak var delegate: Delegate?
-    var premiumState: SettingsPremiumState = .free(description: nil)
+    var premiumState: SettingsPremiumState = .free
     var isAppProtectionVisible = true
     var isAutoOpenPreviousDatabase = false
     var biometryType: LABiometryType?
@@ -49,7 +49,7 @@ final class MainSettingsVC: BaseSettingsViewController<MainSettingsVC.Section> {
     }
 
     typealias Snapshot = NSDiffableDataSourceSnapshot<Section, SettingsItem>
-    enum Section: SettingsSection {
+    enum Section: ListSection {
         case appHistory
         case premium(footer: String?)
         case start
@@ -260,8 +260,8 @@ final class MainSettingsVC: BaseSettingsViewController<MainSettingsVC.Section> {
         switch premiumState {
         case .prepaid:
             return
-        case .free(let description):
-            snapshot.appendSections([.premium(footer: description)])
+        case .free:
+            snapshot.appendSections([.premium(footer: nil)])
             snapshot.appendItems([
                 .basic(.init(
                     title: LString.actionUpgradeToPremium,

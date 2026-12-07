@@ -24,9 +24,11 @@ enum DatabaseViewerPermissionManager {
         case reorderItems
         case printDatabase
         case auditPasswords
+        case importCredentials
         case downloadFavicons
         case changeMasterKey
         case changeEncryptionSettings
+        case cleanupDatabase
     }
     typealias Permissions = Set<PermissionElement>
 
@@ -61,6 +63,9 @@ enum DatabaseViewerPermissionManager {
         permissions.remove(
             .reorderItems,
             if: group.isSmartGroup || isGroupEmpty || isGroupSorted || !permissions.contains(.editItem))
+        permissions.remove(
+            .importCredentials,
+            if: !permissions.contains(.createGroup) || !permissions.contains(.createEntry))
         trimManagedPermissions(&permissions)
     }
 
@@ -76,6 +81,7 @@ enum DatabaseViewerPermissionManager {
         permissions.remove(.downloadFavicons, if: !ManagedAppConfig.shared.isFaviconDownloadAllowed)
         permissions.remove(.changeEncryptionSettings, if: !ManagedAppConfig.shared.isDatabaseEncryptionSettingsAllowed)
         permissions.remove(.printDatabase, if: !ManagedAppConfig.shared.isDatabasePrintAllowed)
+        permissions.remove(.importCredentials, if: !ManagedAppConfig.shared.isCredentialImportAllowed)
     }
 
     private static func gatherPermissions(
@@ -109,13 +115,16 @@ enum DatabaseViewerPermissionManager {
         result.insert(.moveItem, if: !group.isRoot)
         result.remove(.moveItem, if: (group is Group1) && isRecycleBin)
 
+        result.insert(.importCredentials, if: (group is Group2))
+
         result.insert(.selectItems)
         result.insert(.reorderItems)
         result.insert(.printDatabase)
         result.insert(.auditPasswords)
         result.insert(.downloadFavicons)
         result.insert(.changeMasterKey)
-        result.insert(.changeEncryptionSettings)
+        result.insert(.changeEncryptionSettings, if: databaseFile.database is Database2)
+        result.insert(.cleanupDatabase)
         return result
     }
 

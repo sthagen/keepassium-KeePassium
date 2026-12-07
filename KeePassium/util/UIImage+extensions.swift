@@ -10,8 +10,9 @@ import KeePassiumLib
 import LocalAuthentication.LAContext
 
 enum ImageAsset: String {
-    case appCoverPattern = "app-cover-pattern" 
-    case backgroundPattern = "background-pattern" 
+    case appCoverPattern = "app-cover-pattern"
+    case backgroundPattern = "background-pattern"
+    case placeholderLogo = "placeholder-splash"
 
     case yubikeyMFIPhoneNew = "yubikey-mfi-phone-new"
     case yubikeyMFIPhone = "yubikey-mfi-phone"
@@ -30,6 +31,7 @@ public enum SymbolName: String, Equatable {
     public static let appPasscode = Self.entryLeverKeypad
     public static let autoFill = Self.return
     public static let databaseBackup = Self.clockArrowCirclepath
+    public static let databaseCleanup = Self.arrowDownAndLineHorizontalAndArrowUp
     public static let fieldReference = Self.arrowRightCircle
     public static let largeType = Self.characterMagnify
     public static let managedParameter = Self.person2BadgeGearshape
@@ -40,6 +42,14 @@ public enum SymbolName: String, Equatable {
     public static let passwordAudit = Self.networkBadgeShield
     public static let smartGroup = Self.magnifyingGlassCircle
     public static let unsavedChanges = Self.externalDriveTriangleBadgeExclamationMark
+
+    public static var standaloneMore: Self {
+        if #available(iOS 26, *) {
+            Self.ellipsis
+        } else {
+            Self.ellipsisCircle
+        }
+    }
 
     public static let premiumBenefitMultiDB = Self.shieldBadgePlus
     public static let premiumBenefitDBTimeout = Self.clockBadgeCheckmark
@@ -62,8 +72,10 @@ public enum SymbolName: String, Equatable {
     case onboardingOpticID = "onboarding-opticid"
     case onboardingAutoFill = "onboarding-autofill"
 
+    case arrowDownAndLineHorizontalAndArrowUp = "arrow.down.and.line.horizontal.and.arrow.up"
     case arrowLeftAndRight = "arrow.left.and.right"
     case arrowRightCircle = "arrow.right.circle"
+    case arrowTriangle2Circlepath = "arrow.triangle.2.circlepath"
     case arrowshapeTurnUpForward = "arrowshape.turn.up.forward"
     case arrowshapeTurnUpForwardCircle = "arrowshape.turn.up.forward.circle"
     case arrowUpArrowDown = "arrow.up.arrow.down"
@@ -75,21 +87,29 @@ public enum SymbolName: String, Equatable {
     case bolt = "bolt"
     case bookClosed = "book.closed"
     case briefcase = "briefcase"
+    case calendarBadgeCheckmark = "calendar.badge.checkmark"
     case camera = "camera"
     case characterMagnify = "character.magnify"
     case chartLineUptrendXyaxis = "chart.line.uptrend.xyaxis"
     case checklistChecked = "checklist.checked"
     case checkmark = "checkmark"
     case checkmarkCircle = "checkmark.circle"
+    case checkmarkCircleFill = "checkmark.circle.fill"
     case checkmarkSeal = "checkmark.seal"
+    case checkmarkSealFill = "checkmark.seal.fill"
     case chevronDown = "chevron.down"
     case chevronForward = "chevron.forward"
     case chevronUp = "chevron.up"
+    case circled1 = "1.circle"
+    case circled2 = "2.circle"
+    case circled3 = "3.circle"
+    case circleOnSquare = "circle.on.square"
     case clock = "clock"
     case clockArrowCirclepath = "clock.arrow.circlepath"
     case clockBadgeCheckmark = "clock.badge.checkmark"
     case clockBadgeXmark = "clock.badge.xmark"
     case clockShield = "clock.shield"
+    case compassDrawing = "compass.drawing"
     case dieFace3 = "die.face.3"
     case docOnDoc = "doc.on.doc"
     case docBadgePlus = "doc.badge.plus"
@@ -99,7 +119,8 @@ public enum SymbolName: String, Equatable {
     case entryLeverKeypad = "entry.lever.keypad"
     case externalLink = "external-link"
     case exclamationMarkOctagonFill = "exclamationmark.octagon.fill"
-    case exclamationMarkTriangle = "exclamationmark.triangle" 
+    case exclamationMarkCircle = "exclamationmark.circle"
+    case exclamationMarkTriangle = "exclamationmark.triangle"
     case exclamationMarkTriangleFill = "exclamationmark.triangle.fill"
     case externalDriveTriangleBadgeExclamationMark = "externaldrive.trianglebadge.exclamationmark"
     case eye = "eye"
@@ -115,20 +136,29 @@ public enum SymbolName: String, Equatable {
     case globe = "globe"
     case hammer = "hammer"
     case handPointUpLeftAndText = "hand.point.up.left.and.text"
+    case handThumbsUp = "hand.thumbsup"
     case heart = "heart"
+    case heartTextSquare = "heart.text.square"
     case iCloud = "icloud"
     case iCloudSlash = "icloud.slash"
     case infoCircle = "info.circle"
+    case internalDrive = "internaldrive"
     case iPad = "ipad"
     case iPadHomeButton = "ipad.homebutton"
     case iPhone = "iphone"
     case iPhoneHomeButton = "iphone.homebutton"
+    case gift = "gift"
     case key = "key.diagonal"
     case keySlash = "key.slash"
     case keyHorizontal = "key.horizontal"
+
+    @available(iOS 18.0, *)
+    case key2OnRing = "key.2.on.ring"
     case keyboard = "keyboard"
+    case lightbulb = "lightbulb"
     case listBullet = "list.bullet"
     case lock = "lock"
+    case lockOpen = "lock.open"
     case lockShield = "lock.shield"
     case magnifyingGlass = "magnifyingglass"
     case magnifyingGlassCircle = "magnifyingglass.circle"
@@ -156,6 +186,7 @@ public enum SymbolName: String, Equatable {
     case printer = "printer"
     case qrcode = "qrcode"
     case questionmarkBubble = "questionmark.bubble"
+    case questionmarkCircle = "questionmark.circle"
     case questionmarkFolder = "questionmark.folder"
     case rectangleStack = "rectangle.stack"
     case rectangleCompressVertical = "rectangle.compress.vertical"
@@ -164,6 +195,7 @@ public enum SymbolName: String, Equatable {
     case shieldBadgePlus = "shield.badge.plus"
     case shippingBox = "shippingbox"
     case sliderVertical3 = "slider.vertical.3"
+    case sparkles = "sparkles"
     case starFill = "star.fill"
     case squareAndPencil = "square.and.pencil"
     case squareAndArrowDown = "square.and.arrow.down"
@@ -187,11 +219,13 @@ public enum SymbolName: String, Equatable {
     case fileProviderGeneric = "fp.generic"
     case fileProviderGoogleDrive = "fp.googledrive"
     static let fileProviderHTTP = Self.network
+    static let fileProviderMacDrive = Self.internalDrive
     case fileProviderNAS = "fp.nas"
     case fileProviderNextCloud = "fp.nextcloud"
     case fileProviderOneDrive = "fp.onedrive"
     case fileProviderOwnCloud = "fp.owncloud"
     case fileProviderPCloud = "fp.pcloud"
+    case fileProviderS3 = "fp.s3"
     case fileProviderSMB = "fp.smb"
     case fileProviderSynologyDrive = "fp.synologydrive"
     case fileProviderUSB = "fp.usb"
@@ -236,7 +270,7 @@ extension UIImage {
     }
 
     convenience init(asset: ImageAsset) {
-        self.init(named: asset.rawValue)! 
+        self.init(named: asset.rawValue)!
     }
 
     public static let kpIconMaxSize: CGFloat = 32

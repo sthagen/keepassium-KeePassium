@@ -39,16 +39,7 @@ final class PasscodeInputVC: UIViewController {
         case verification
     }
 
-    @IBOutlet private weak var instructionsLabel: UILabel!
-    @IBOutlet private weak var cancelButton: UIButton!
-    @IBOutlet private weak var passcodeTextField: ProtectedTextField!
-    @IBOutlet private weak var mainButton: UIButton!
-    @IBOutlet private weak var switchKeyboardButton: UIButton!
-    @IBOutlet private weak var useBiometricsButton: UIButton!
-    @IBOutlet private weak var instructionsToCancelButtonConstraint: NSLayoutConstraint!
-    @IBOutlet private weak var hintLabel: UILabel!
-
-    public var mode: Mode = .setup
+    public let mode: Mode
     public var shouldActivateKeyboard = true
     public var isCancelAllowed = true
     public var isBiometricsAllowed = false {
@@ -57,42 +48,211 @@ final class PasscodeInputVC: UIViewController {
 
     weak var delegate: PasscodeInputDelegate?
     private var nextKeyboardType = Settings.PasscodeKeyboardType.alphanumeric
+    private var shouldRefreshKeyboardLayout = false
+
+    private lazy var instructionsLabel: UILabel = {
+        let label = UILabel()
+        label.font = .preferredFont(forTextStyle: .headline)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .label
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        return label
+    }()
+
+    private lazy var passcodeTextField: ProtectedTextField = {
+        let field = ProtectedTextField()
+        field.placeholder = LString.appPasscodePlaceholder
+        field.clearsOnBeginEditing = true
+        field.font = .preferredFont(forTextStyle: .body)
+        field.adjustsFontForContentSizeCategory = true
+        field.textColor = .label
+        field.backgroundColor = .secondarySystemGroupedBackground
+        field.validBackgroundColor = field.backgroundColor
+        field.invalidBackgroundColor = field.backgroundColor
+        field.autocorrectionType = .no
+        field.spellCheckingType = .no
+        field.returnKeyType = .continue
+        field.isSecureTextEntry = true
+        field.textContentType = .password
+        field.allowAutoFillPrompt(Settings.current.acceptAutoFillInput)
+        if #available(iOS 26, *) {
+            field.borderStyle = .none
+            field.cornerConfiguration = .capsule()
+            field.leftTextInset = 16
+        } else {
+            field.borderStyle = .roundedRect
+            field.layer.cornerRadius = Self.legacyCornerRadius
+        }
+        return field
+    }()
+
+    private lazy var mainButton: UIButton = {
+        var config = UIButton.Configuration.filled()
+        config.titleLineBreakMode = .byWordWrapping
+        config.titleAlignment = .center
+        Self.setCornerStyle(&config)
+        config.titleTextAttributesTransformer = .init { attributes in
+            var attributes = attributes
+            attributes.font = .preferredFont(forTextStyle: .body)
+            return attributes
+        }
+        let button = UIButton(configuration: config)
+        button.addTarget(self, action: #selector(didPressMainButton), for: .touchUpInside)
+        return button
+    }()
+
+    private lazy var useBiometricsButton: UIButton = {
+        var config = UIButton.Configuration.filled()
+        Self.setCornerStyle(&config)
+        config.preferredSymbolConfigurationForImage = .init(textStyle: .body, scale: .large)
+        let button = UIButton(configuration: config)
+        button.setContentHuggingPriority(.defaultLow + 1, for: .horizontal)
+        button.addTarget(self, action: #selector(didPressUseBiometricsButton), for: .touchUpInside)
+        return button
+    }()
+
+    private static let legacyCornerRadius = 5.0
+
+    private static func setCornerStyle(_ config: inout UIButton.Configuration) {
+        if #available(iOS 26, *) {
+            config.cornerStyle = .capsule
+        } else {
+            config.cornerStyle = .fixed
+            config.background.cornerRadius = legacyCornerRadius
+        }
+    }
+
+    private lazy var buttonsStack: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [mainButton, useBiometricsButton])
+        stack.axis = .horizontal
+        stack.spacing = 8
+        return stack
+    }()
+
+    private lazy var hintLabel: UILabel = {
+        let label = UILabel()
+        label.font = .preferredFont(forTextStyle: .footnote)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .secondaryLabel
+        label.numberOfLines = 0
+        label.isHidden = true
+        return label
+    }()
+
+    private lazy var switchKeyboardButton: UIButton = {
+        var config = UIButton.Configuration.plain()
+        config.contentInsets.leading = 0
+        config.contentInsets.top = 16
+        config.titleTextAttributesTransformer = .init { attributes in
+            var attributes = attributes
+            attributes.font = .preferredFont(forTextStyle: .footnote)
+            return attributes
+        }
+        let button = UIButton(configuration: config)
+        button.addTarget(self, action: #selector(didPressSwitchKeyboard), for: .touchUpInside)
+        return button
+    }()
+
+    init(mode: Mode) {
+        self.mode = mode
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("Not implemented")
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = ImageAsset.backgroundPattern.asColor()
-        view.layer.isOpaque = false
+        view.backgroundColor = .systemGroupedBackground
+        setupLayout()
 
-        mainButton.titleLabel?.font = UIFont.preferredFont(forTextStyle: .body)
-        mainButton.titleLabel?.textAlignment = .center
-        mainButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        if isCancelAllowed {
+            assert(self.navigationController != nil, "Must be wrapped in a navigation controller")
+            navigationItem.leftBarButtonItem = UIBarButtonItem(
+                barButtonSystemItem: .cancel,
+                target: self,
+                action: #selector(didPressCancelButton))
+        }
+        (navigationController ?? self).presentationController?.delegate = self
 
-        self.presentationController?.delegate = self
-
-        passcodeTextField.invalidBackgroundColor = passcodeTextField.backgroundColor
         passcodeTextField.delegate = self
         passcodeTextField.validityDelegate = self
 
         switch mode {
         case .setup, .change:
             instructionsLabel.text = LString.titleSetupAppPasscode
-            mainButton.setTitle(LString.actionSavePasscode, for: .normal)
+            mainButton.configuration?.title = LString.actionSavePasscode
             passcodeTextField.isWatchdogAware = true
         case .verification:
             instructionsLabel.text = LString.titleUnlockTheApp
-            mainButton.setTitle(LString.actionUnlock, for: .normal)
-            passcodeTextField.isWatchdogAware = false 
+            mainButton.configuration?.title = LString.actionUnlock
+            passcodeTextField.isWatchdogAware = false
         }
-        cancelButton.isHidden = !isCancelAllowed
-        instructionsToCancelButtonConstraint.isActive = isCancelAllowed
-        hintLabel.isHidden = true
-
         setupKeyCommands()
         setKeyboardType(Settings.current.passcodeKeyboardType)
     }
 
+    private func setupLayout() {
+        let subviews: [UIView] = [
+            instructionsLabel,
+            passcodeTextField,
+            buttonsStack,
+            hintLabel,
+            switchKeyboardButton,
+        ]
+        subviews.forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview($0)
+        }
+
+        let margins = view.layoutMarginsGuide
+        let centeringGuide = UILayoutGuide()
+        view.addLayoutGuide(centeringGuide)
+        let fieldCenterY = passcodeTextField.centerYAnchor.constraint(equalTo: centeringGuide.centerYAnchor)
+        fieldCenterY.priority = UILayoutPriority(500)
+
+        let biometricsButtonAspect = useBiometricsButton.widthAnchor.constraint(
+            equalTo: useBiometricsButton.heightAnchor)
+        biometricsButtonAspect.priority = .required
+
+        NSLayoutConstraint.activate([
+            centeringGuide.topAnchor.constraint(equalTo: view.topAnchor),
+            centeringGuide.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+
+            instructionsLabel.topAnchor.constraint(
+                greaterThanOrEqualToSystemSpacingBelow: margins.topAnchor,
+                multiplier: 1),
+            instructionsLabel.leadingAnchor.constraint(greaterThanOrEqualTo: margins.leadingAnchor),
+            instructionsLabel.trailingAnchor.constraint(lessThanOrEqualTo: margins.trailingAnchor),
+            instructionsLabel.centerXAnchor.constraint(equalTo: passcodeTextField.centerXAnchor),
+
+            passcodeTextField.topAnchor.constraint(equalTo: instructionsLabel.bottomAnchor, constant: 16),
+            passcodeTextField.centerXAnchor.constraint(equalTo: margins.centerXAnchor),
+            fieldCenterY,
+            passcodeTextField.widthAnchor.constraint(equalToConstant: 300),
+            passcodeTextField.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+
+            buttonsStack.topAnchor.constraint(equalTo: passcodeTextField.bottomAnchor, constant: 8),
+            buttonsStack.centerXAnchor.constraint(equalTo: margins.centerXAnchor),
+            buttonsStack.widthAnchor.constraint(equalTo: passcodeTextField.widthAnchor),
+            mainButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            biometricsButtonAspect,
+
+            hintLabel.topAnchor.constraint(equalTo: buttonsStack.bottomAnchor, constant: 8),
+            hintLabel.centerXAnchor.constraint(equalTo: margins.centerXAnchor),
+            hintLabel.widthAnchor.constraint(lessThanOrEqualTo: buttonsStack.widthAnchor),
+
+            switchKeyboardButton.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+            switchKeyboardButton.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
+            switchKeyboardButton.trailingAnchor.constraint(lessThanOrEqualTo: margins.trailingAnchor),
+        ])
+    }
+
     override func viewWillAppear(_ animated: Bool) {
+        assert(!isCancelAllowed || navigationController != nil, "Cancel button requires a navigation controller")
         mainButton.isEnabled = passcodeTextField.isValid
         refreshBiometricsButton()
 
@@ -107,6 +267,29 @@ final class PasscodeInputVC: UIViewController {
         if shouldActivateKeyboard {
             showKeyboard()
         }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+
+        let keyboardFrame = view.keyboardLayoutGuide.layoutFrame
+        if (keyboardFrame.minX > 0 || keyboardFrame.height >= view.bounds.height)
+            && !shouldRefreshKeyboardLayout
+        {
+            shouldRefreshKeyboardLayout = true
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                shouldRefreshKeyboardLayout = false
+                if passcodeTextField.isFirstResponder {
+                    passcodeTextField.reloadInputViews()
+                }
+            }
+        }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        view.endEditing(true)
     }
 
     private func setupKeyCommands() {
@@ -131,23 +314,10 @@ final class PasscodeInputVC: UIViewController {
     private func refreshBiometricsButton() {
         guard isViewLoaded else { return }
 
-        useBiometricsButton.maskedCorners = [.layerMaxXMaxYCorner, .layerMaxXMinYCorner]
         useBiometricsButton.isHidden = !isBiometricsAllowed
-        if useBiometricsButton.isHidden {
-            mainButton.maskedCorners = [
-                .layerMinXMinYCorner,
-                .layerMinXMaxYCorner,
-                .layerMaxXMinYCorner,
-                .layerMaxXMaxYCorner
-            ]
-        } else {
-            mainButton.maskedCorners = [.layerMinXMinYCorner, .layerMinXMaxYCorner]
-        }
 
         let biometryType = LAContext.getBiometryType()
-        useBiometricsButton.setImage(
-            .symbol(biometryType.symbolName),
-            for: .normal)
+        useBiometricsButton.configuration?.image = .symbol(biometryType.symbolName)
         useBiometricsButton.accessibilityLabel = biometryType.name
 
         let showMacOSBiometricHint = ProcessInfo.isRunningOnMac
@@ -183,7 +353,7 @@ final class PasscodeInputVC: UIViewController {
             nextKeyboardTitle = LString.actionSwitchToDigitalKeyboard
         }
         passcodeTextField.reloadInputViews()
-        switchKeyboardButton.setTitle(nextKeyboardTitle, for: .normal)
+        switchKeyboardButton.configuration?.title = nextKeyboardTitle
     }
 
     public func animateWrongPassccode() {
@@ -191,15 +361,16 @@ final class PasscodeInputVC: UIViewController {
         passcodeTextField.selectAll(nil)
     }
 
-
-    @IBAction private func didPressCancelButton(_ sender: Any) {
-        guard cancelButton.isEnabled && !cancelButton.isHidden else {
+    @objc
+    private func didPressCancelButton() {
+        guard isCancelAllowed else {
             return
         }
         delegate?.passcodeInputDidCancel(self)
     }
 
-    @IBAction private func didPressMainButton(_ sender: Any) {
+    @objc
+    private func didPressMainButton() {
         let passcode = passcodeTextField.text ?? ""
 
         switch mode {
@@ -249,11 +420,13 @@ final class PasscodeInputVC: UIViewController {
             return
         }
     }
-    @IBAction private func didPressSwitchKeyboard(_ sender: Any) {
+    @objc
+    private func didPressSwitchKeyboard() {
         setKeyboardType(nextKeyboardType)
     }
 
-    @IBAction private func didPressUseBiometricsButton(_ sender: Any) {
+    @objc
+    private func didPressUseBiometricsButton() {
         guard useBiometricsButton.isEnabled && !useBiometricsButton.isHidden else {
             return
         }
@@ -266,7 +439,7 @@ extension PasscodeInputVC: UITextFieldDelegate, ValidatingTextFieldDelegate {
         guard passcodeTextField.isValid else {
             return false
         }
-        didPressMainButton(textField)
+        didPressMainButton()
         return false
     }
 
@@ -297,14 +470,13 @@ extension PasscodeInputVC: UITextFieldDelegate, ValidatingTextFieldDelegate {
     }
 }
 
-
 extension PasscodeInputVC: UIAdaptivePresentationControllerDelegate {
     func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
         return isCancelAllowed
     }
 
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
-        didPressCancelButton(self)
+        didPressCancelButton()
     }
 }
 
@@ -313,4 +485,8 @@ extension LString {
         "[AppLock/weakPasscodeWarning]",
         value: "This passcode is easy to guess. Try entering a stronger one.",
         comment: "Notification when user tries to set up too weak an app protection passcode.")
+    public static let appPasscodePlaceholder = NSLocalizedString(
+        "[AppLock/passcodePlaceholder]",
+        value: "Passcode",
+        comment: "Placeholder for the app protection passcode field.")
 }

@@ -72,9 +72,9 @@ final class EntryFieldViewerVC: UITableViewController, Refreshable {
         editButton.title = LString.actionEdit
         editButton.target = self
         editButton.action = #selector(didPressEdit)
-        editButton.accessibilityIdentifier = "edit_entry_button" 
+        editButton.accessibilityIdentifier = "edit_entry_button"
 
-        toolbarItems = [] 
+        toolbarItems = []
         refresh()
 
         NotificationCenter.default.addObserver(
@@ -180,6 +180,7 @@ final class EntryFieldViewerVC: UITableViewController, Refreshable {
             fpIcon = UIImage.premiumBadge
         }
         return AnnouncementItem(
+            id: "linkedDatabase",
             title: dbRef.visibleFileName,
             body: nil,
             image: fpIcon,
@@ -266,7 +267,6 @@ final class EntryFieldViewerVC: UITableViewController, Refreshable {
             self.copiedCellView.show(in: cell, at: indexPath, actions: actions)
         }
     }
-
 
     override func numberOfSections(in tableView: UITableView) -> Int {
         return Section.allCases.count

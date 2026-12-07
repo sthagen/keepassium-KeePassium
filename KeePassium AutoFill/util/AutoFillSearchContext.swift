@@ -15,12 +15,15 @@ struct AutoFillSearchContext {
     var passkeyRelyingParty: String?
     var itemKind: AutoFillItemKind?
 
-    func getRepresentativeURL(mode: AutoFillContextSavingMode = .hostnameAndPath) -> URL? {
+    func getRepresentativeURL(mode: AutoFillContextSavingMode = .hostname) -> URL? {
+        let keepPath: Bool
         switch mode {
         case .inactive:
             return nil
+        case .hostname:
+            keepPath = false
         case .hostnameAndPath:
-            break
+            keepPath = true
         }
 
         guard let firstServiceIdentifier = serviceIdentifiers.first else {
@@ -29,6 +32,8 @@ struct AutoFillSearchContext {
         switch firstServiceIdentifier.type {
         case .domain:
             return URL(string: "https://\(firstServiceIdentifier.identifier)")
+        case .app:
+            return URL(string: "app://\(firstServiceIdentifier.identifier)")
         case .URL:
             guard let url = URL(string: firstServiceIdentifier.identifier),
                   var urlComponents = URLComponents(url: url, resolvingAgainstBaseURL: false)
@@ -40,6 +45,9 @@ struct AutoFillSearchContext {
             urlComponents.queryItems = nil
             urlComponents.user = nil
             urlComponents.password = nil
+            if !keepPath {
+                urlComponents.path = ""
+            }
             return urlComponents.url
         @unknown default:
             assertionFailure("Unexpected service identifier type")

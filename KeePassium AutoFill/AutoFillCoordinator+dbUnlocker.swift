@@ -67,6 +67,7 @@ extension AutoFillCoordinator: DatabaseUnlockerCoordinatorDelegate {
         databaseFile: DatabaseFile,
         at fileRef: URLReference,
         warnings: DatabaseLoadingWarnings,
+        isTransitionComplete: Bool,
         in coordinator: DatabaseUnlockerCoordinator
     ) {
         if let _memoryFootprintBeforeDatabaseMiB {
@@ -113,7 +114,7 @@ extension AutoFillCoordinator: DatabaseUnlockerCoordinatorDelegate {
     func didPressAddRemoteDatabase(in coordinator: DatabaseUnlockerCoordinator) {
         _router.pop(animated: true, completion: { [weak self] in
             guard let self else { return }
-            _databasePickerCoordinator.paywalledStartRemoteDatabasePicker(
+            _databasePickerCoordinator.paywalledStartUnifiedDatabasePicker(
                 bypassPaywall: true,
                 presenter: _router.navigationController
             )

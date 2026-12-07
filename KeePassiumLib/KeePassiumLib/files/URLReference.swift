@@ -8,6 +8,10 @@
 
 import UIKit
 
+public protocol URLReferenceObserver: AnyObject {
+    func urlReferenceDidChangeState(_ ref: URLReference, isRefreshing: Bool)
+}
+
 final public class URLReference:
     Equatable,
     Hashable,
@@ -146,6 +150,20 @@ final public class URLReference:
 
     private var infoRefreshRequestCount = 0
 
+    private let observers = NSHashTable<AnyObject>.weakObjects()
+
+    public func addObserver(_ observer: URLReferenceObserver) {
+        synchronized { [self] in
+            observers.add(observer)
+        }
+    }
+
+    public func removeObserver(_ observer: URLReferenceObserver) {
+        synchronized { [self] in
+            observers.remove(observer)
+        }
+    }
+
     private var cachedInfo: FileInfo?
 
     public private(set) var fileProvider: FileProvider?
@@ -156,7 +174,7 @@ final public class URLReference:
         attributes: [.concurrent])
     private let resolveQueue = DispatchQueue(
         label: "com.keepassium.URLReference.resolve",
-        attributes: [], 
+        attributes: [],
         target: URLReference.backgroundQueue
     )
 
@@ -188,9 +206,9 @@ final public class URLReference:
             location: location,
             allowOptimization: allowOptimization
         ) {
-            data = try URLReference.makeBookmarkData(for: url, location: location) 
+            data = try URLReference.makeBookmarkData(for: url, location: location)
         } else {
-            data = Data() 
+            data = Data()
         }
         self.location = location
         processReference()
@@ -198,7 +216,7 @@ final public class URLReference:
 
     private static func shouldMakeBookmark(url: URL, location: Location, allowOptimization: Bool) -> Bool {
         guard url.scheme == "file" else {
-            return false 
+            return false
         }
         guard allowOptimization else {
             return true
@@ -219,15 +237,15 @@ final public class URLReference:
             result = try url.bookmarkData(
                 options: options,
                 includingResourceValuesForKeys: nil,
-                relativeTo: nil) 
+                relativeTo: nil)
         } else {
             if location.isInternal {
-                result = Data() 
+                result = Data()
             } else {
                 result = try url.bookmarkData(
                     options: options,
                     includingResourceValuesForKeys: nil,
-                    relativeTo: nil) 
+                    relativeTo: nil)
             }
         }
         return result
@@ -274,7 +292,6 @@ final public class URLReference:
             " ‣ data: \(data.count) bytes"
     }
 
-
     public typealias CreateCallback = (Result<URLReference, FileAccessError>) -> Void
 
     public static func create(
@@ -317,7 +334,6 @@ final public class URLReference:
             completion: completion
         )
     }
-
 
     public typealias ResolveCallback = (Result<URL, FileAccessError>) -> Void
 
@@ -364,7 +380,7 @@ final public class URLReference:
             case .success:
                 break
             case .timedOut:
-                resolver.cancel() 
+                resolver.cancel()
                 let fileAccessError = FileAccessError.timeout(fileProvider: fileProvider)
                 self.error = fileAccessError
                 callbackQueue.addOperation {
@@ -374,7 +390,6 @@ final public class URLReference:
         }
     }
 
-
     public typealias InfoCallback = (Result<FileInfo, FileAccessError>) -> Void
 
     private enum InfoRefreshRequestState {
@@ -383,12 +398,31 @@ final public class URLReference:
     }
 
     private func registerInfoRefreshRequest(_ state: InfoRefreshRequestState) {
+        var observersToNotify = [URLReferenceObserver]()
         synchronized { [self] in
             switch state {
             case .added:
                 self.infoRefreshRequestCount += 1
+                guard self.infoRefreshRequestCount == 1 else { return }
             case .completed:
                 self.infoRefreshRequestCount -= 1
+                guard self.infoRefreshRequestCount == 0 else { return }
+            }
+            observersToNotify = self.observers.allObjects.compactMap { $0 as? URLReferenceObserver }
+        }
+        guard observersToNotify.count > 0 else { return }
+        let isRefreshing: Bool
+        switch state {
+        case .added:
+            isRefreshing = true
+        case .completed:
+            isRefreshing = false
+        }
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            observersToNotify.forEach {
+                $0.urlReferenceDidChangeState(self, isRefreshing: isRefreshing)
             }
         }
     }
@@ -432,8 +466,8 @@ final public class URLReference:
                     completion: completion
                 )
             case .failure(let fileAccessError):
-                self.registerInfoRefreshRequest(.completed)
                 self.error = fileAccessError
+                self.registerInfoRefreshRequest(.completed)
                 completion(.failure(fileAccessError))
             }
         }
@@ -454,7 +488,6 @@ final public class URLReference:
             completionQueue: completionQueue,
             completion: { [weak self] result in
                 guard let self else { return }
-                self.registerInfoRefreshRequest(.completed)
                 switch result {
                 case .success(let fileInfo):
                     self.cachedInfo = fileInfo
@@ -462,15 +495,15 @@ final public class URLReference:
                 case .failure(let fileAccessError):
                     self.error = fileAccessError
                 }
+                self.registerInfoRefreshRequest(.completed)
                 completion(result)
             }
         )
     }
 
-
     public func resolveSync() throws -> URL {
         guard data.count > 0 else {
-            return resolvedURL ?? cachedURL ?? bookmarkedURL! 
+            return resolvedURL ?? cachedURL ?? bookmarkedURL!
         }
         if FileKeeper.platformSupportsSharedReferences {
         } else {
@@ -516,6 +549,11 @@ final public class URLReference:
         return cachedInfo
     }
 
+    internal func setCachedInfo(_ info: FileInfo) {
+        cachedInfo = info
+        error = nil
+    }
+
     private func refreshInfoSync() {
         let semaphore = DispatchSemaphore(value: 0)
         resolveQueue.async { [self] in
@@ -539,7 +577,6 @@ final public class URLReference:
         }
         return nil
     }
-
 
     fileprivate func processReference() {
         guard !data.isEmpty else {
@@ -615,17 +652,17 @@ final public class URLReference:
             switch recordID {
             case 0x2002:
                 _volumePath = getRecordValue(data: data, fpOffset: contentOffset + Int(offset))
-            case 0x2070: 
+            case 0x2070:
                 guard let fullFileProviderString =
                     getRecordValue(data: data, fpOffset: contentOffset + Int(offset))
                     else { continue }
                 _fileProviderID = extractFileProviderID(fullFileProviderString)
-            case 0xF080: 
+            case 0xF080:
                 guard let sandboxInfoString =
                     getRecordValue(data: data, fpOffset: contentOffset + Int(offset))
                     else { continue }
                 _sandboxBookmarkedURLString = extractBookmarkedURLString(sandboxInfoString)
-            case 0x800003E8: 
+            case 0x800003E8:
                 _hackyBookmarkedURLString =
                     getRecordValue(data: data, fpOffset: contentOffset + Int(offset))
             default:

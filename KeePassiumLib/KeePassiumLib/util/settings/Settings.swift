@@ -9,7 +9,7 @@
 import Foundation
 
 public class Settings {
-    public static let latestVersion = 6
+    public static let latestVersion = 7
     public static let current = Settings()
 
     public enum Keys: String {
@@ -93,11 +93,12 @@ public class Settings {
         case primaryPaneWidthFraction
 
         case keyFileEntryProtected
+        case hardwareKeyEntryProtected
     }
 
     internal enum Notifications {
         static let settingsChanged = Notification.Name("com.keepassium.SettingsChanged")
-        static let userInfoKey = "changedKey" 
+        static let userInfoKey = "changedKey"
     }
 
     public private(set) var isTestEnvironment: Bool
@@ -142,24 +143,34 @@ public class Settings {
     }
 #endif
 
-    internal var _cachedUserActivityTimestamp: Date?
-    internal let _timestampCacheValidityInterval = 1.0
-
     private init() {
         #if DEBUG
         isTestEnvironment = true
         #else
+        let cachedIsTestEnvironment = UserDefaults.appGroupShared
+            .object(forKey: Keys.testEnvironment.rawValue) as? Bool
         if AppGroup.isMainApp {
-            isTestEnvironment = ProcessInfo.isTestFlightApp
-            UserDefaults.appGroupShared.set(isTestEnvironment, forKey: Keys.testEnvironment.rawValue)
+            isTestEnvironment = cachedIsTestEnvironment ?? ProcessInfo.isTestFlightApp
         } else {
-            isTestEnvironment = UserDefaults.appGroupShared
-                .object(forKey: Keys.testEnvironment.rawValue) as? Bool
-                ?? false
+            isTestEnvironment = cachedIsTestEnvironment ?? false
         }
         #endif
 
         isFirstLaunch = Settings.maybeHandleFirstLaunch()
+
+        #if !DEBUG
+        if AppGroup.isMainApp {
+            Task { [weak self] in
+                await self?.updateTestEnvironment()
+            }
+        }
+        #endif
+    }
+
+    private func updateTestEnvironment() async {
+        let isTest = await TransactionHistory.isTestEnvironment()
+        isTestEnvironment = isTest
+        UserDefaults.appGroupShared.set(isTest, forKey: Keys.testEnvironment.rawValue)
     }
 
     private static func maybeHandleFirstLaunch() -> Bool {
@@ -172,7 +183,6 @@ public class Settings {
         #if DEBUG
         return false
         #endif
-
 
         guard let bundleAttributes = try? FileManager.default
                 .attributesOfItem(atPath: Bundle.mainAppURL.path),
@@ -210,19 +220,18 @@ public class Settings {
         switch (hasStoredDate, isCreationDateChanged, isModificationDateChanged) {
         case (false, _, _):
             Diag.debug("First launch ever")
-        case (true, true, _): 
+        case (true, true, _):
             Diag.debug("App version updated")
             return false
-        case (true, false, true): 
+        case (true, false, true):
             Diag.debug("App reinstall detected, handling as first launch")
-        case (true, false, false): 
+        case (true, false, false):
             return false
         }
 
         UserDefaults.eraseAppGroupShared()
         return true
     }
-
 
     internal func _updateAndNotify(oldValue: Bool, newValue: Bool, key: Keys) {
         UserDefaults.appGroupShared.set(newValue, forKey: key.rawValue)

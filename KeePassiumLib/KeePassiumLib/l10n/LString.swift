@@ -36,6 +36,11 @@ public enum LString {
             bundle: Bundle.framework,
             value: "Cannot open database file",
             comment: "Error message")
+        public static let failedToCreateDatabaseBackup = NSLocalizedString(
+            "[Database/Backup/Error] Failed to create a backup copy",
+            bundle: Bundle.framework,
+            value: "Failed to create a backup copy",
+            comment: "Error message shown when a required database backup cannot be created")
         public static let cannotOpenKeyFile = NSLocalizedString(
             "[Database/Load/Error] Cannot open key file",
             bundle: Bundle.framework,
@@ -46,11 +51,6 @@ public enum LString {
             bundle: Bundle.framework,
             value: "Incorrect database format: %@.",
             comment: "Error message, when the real file format is recognized. For example: 'Incorrect database format: JPEG.'")
-        public static let unrecognizedDatabaseFormat = NSLocalizedString(
-            "[Database/Load/Error] Unrecognized database format",
-            bundle: Bundle.framework,
-            value: "Unrecognized database format",
-            comment: "Error message")
         public static let databaseProtectedByIntune = NSLocalizedString(
             "[Database/Load/Error/encryptedByIntune]",
             bundle: Bundle.framework,
@@ -89,7 +89,6 @@ public enum LString {
         )
     }
 
-
     public enum Warning {
         public static let iconWithMessageTemplate = NSLocalizedString(
             "[Generic/WarningWithIcon/template]",
@@ -117,8 +116,7 @@ public enum LString {
         )
     }
 
-
-    enum Progress {
+    public enum Progress {
         static let contactingStorageProvider = NSLocalizedString(
             "[Database/Progress/resolving]",
             bundle: Bundle.framework,
@@ -159,7 +157,7 @@ public enum LString {
             bundle: Bundle.framework,
             value: "Writing database file…",
             comment: "Database saving status")
-        static let done = NSLocalizedString(
+        public static let done = NSLocalizedString(
             "[Database/Progress] Done",
             bundle: Bundle.framework,
             value: "Done",

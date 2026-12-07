@@ -75,7 +75,7 @@ class ValidatingTextView: WatchdogAwareTextView {
         let isValid = validityDelegate?.validatingTextViewShouldValidate(self) ?? true
         if isValid {
             backgroundColor = validBackgroundColor
-        } else if wasValid ?? true { 
+        } else if wasValid ?? true {
             backgroundColor = invalidBackgroundColor
         }
         if isValid != wasValid {
@@ -83,26 +83,4 @@ class ValidatingTextView: WatchdogAwareTextView {
         }
         wasValid = isValid
     }
-}
-
-
-extension ValidatingTextView {
-    #if targetEnvironment(macCatalyst)
-    override var focusEffect: UIFocusEffect? {
-        get {
-            UIFocusHaloEffect(
-                roundedRect: bounds,
-                cornerRadius: cornerRadius,
-                curve: .continuous)
-        }
-        set {
-        }
-    }
-
-    @objc(_focusRingType)
-    var focusRingType: UInt {
-        return 1 
-    }
-
-    #endif
 }

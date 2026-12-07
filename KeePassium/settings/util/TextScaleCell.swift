@@ -14,10 +14,9 @@ final class TextScaleCell: UICollectionViewListCell {
     private var itemConfig: Config!
     private var rescaleTimer: Timer?
 
-    static func makeRegistration() -> UICollectionView.CellRegistration<TextScaleCell, SettingsItem> {
-        return UICollectionView.CellRegistration<TextScaleCell, SettingsItem> {
-            cell, indexPath, item in
-            guard case let .textScale(itemConfig) = item else { assertionFailure(); return }
+    static func makeRegistration() -> UICollectionView.CellRegistration<TextScaleCell, Config> {
+        return UICollectionView.CellRegistration<TextScaleCell, Config> {
+            cell, _, itemConfig in
             cell.configure(with: itemConfig)
         }
     }
@@ -103,29 +102,39 @@ final class TextScaleCell: UICollectionViewListCell {
             resetButton.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
             resetButton.bottomAnchor.constraint(lessThanOrEqualTo: contentView.layoutMarginsGuide.bottomAnchor),
         ])
+
+        slider.addAction(
+            UIAction { [unowned self] _ in setScale(slider.value) },
+            for: .valueChanged
+        )
+        resetButton.addAction(
+            UIAction { [unowned self] _ in setScale(1.0) },
+            for: .touchUpInside
+        )
+
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) {
+            (self: Self, _: UITraitCollection) in
+            self.applyStandardVerticalMargins()
+        }
+    }
+
+    private func applyStandardVerticalMargins() {
+        let standardMargins = defaultContentConfiguration().directionalLayoutMargins
+        contentView.directionalLayoutMargins.top = standardMargins.top
+        contentView.directionalLayoutMargins.bottom = standardMargins.bottom
     }
 
     func configure(with itemConfig: Config) {
         self.itemConfig = itemConfig
+        applyStandardVerticalMargins()
 
         let scale = CGFloat(itemConfig.value)
         label.font = itemConfig.font.withRelativeSize(scale)
         label.text = itemConfig.title
 
-        slider.value = itemConfig.value
-        slider.addAction(
-            UIAction { [unowned self] _ in
-                setScale(slider.value)
-            },
-            for: .valueChanged
-        )
-
-        resetButton.addAction(
-            UIAction { [unowned self] _ in
-                setScale(1.0)
-            },
-            for: .touchUpInside
-        )
+        if !slider.isTracking {
+            slider.value = itemConfig.value
+        }
     }
 
     private func setScale(_ scale: Float) {
@@ -136,7 +145,7 @@ final class TextScaleCell: UICollectionViewListCell {
 }
 
 extension TextScaleCell {
-    final class Config: SettingsItemConfig {
+    final class Config: ListItemConfig {
         var value: Float
         var font: UIFont
         var handler: Handler?
@@ -159,16 +168,14 @@ extension TextScaleCell {
             )
         }
 
-        override func isEqual(_ another: SettingsItemConfig?) -> Bool {
+        override func isEqual(_ another: ListItemConfig?) -> Bool {
             guard let another = another as? Self else { return false }
             return super.isEqual(another)
-                && self.value == another.value
                 && self.font == another.font
         }
 
         override func hash(into hasher: inout Hasher) {
             super.hash(into: &hasher)
-            hasher.combine(value)
             hasher.combine(font)
         }
     }

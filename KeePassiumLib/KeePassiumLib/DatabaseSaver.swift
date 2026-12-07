@@ -54,8 +54,13 @@ public class DatabaseSaver: ProgressObserver {
         case updateChecksum
     }
 
+    public enum BackupPolicy: Equatable {
+        case automatic
+        case required
+    }
+
     fileprivate enum ProgressSteps {
-        static let all: Int64 = 100 
+        static let all: Int64 = 100
 
         static let willStart: Int64 = -1
         static let willMakeBackup: Int64 = -1
@@ -67,6 +72,7 @@ public class DatabaseSaver: ProgressObserver {
     private let databaseFile: DatabaseFile
     private let relatedTasks: Set<RelatedTasks>
     private let timeoutDuration: TimeInterval
+    private let backupPolicy: BackupPolicy
     private var progressKVO: NSKeyValueObservation?
 
     public weak var delegate: DatabaseSaverDelegate?
@@ -84,21 +90,26 @@ public class DatabaseSaver: ProgressObserver {
         databaseFile: DatabaseFile,
         skipTasks: [RelatedTasks] = [],
         timeoutDuration: TimeInterval,
+        backupPolicy: BackupPolicy = .automatic,
         delegate: DatabaseSaverDelegate,
         delegateQueue: DispatchQueue = .main
     ) {
         self.databaseFile = databaseFile
         self.timeoutDuration = timeoutDuration
+        self.backupPolicy = backupPolicy
         self.delegate = delegate
         self.delegateQueue = delegateQueue
         self.relatedTasks = Set(RelatedTasks.allCases).subtracting(skipTasks)
+
+        assert(
+            relatedTasks.contains(.backupOriginal) || backupPolicy != .required,
+            "Mandatory backup policy set, but no backup task")
 
         let progress = ProgressEx()
         progress.totalUnitCount = ProgressSteps.all
         progress.completedUnitCount = ProgressSteps.willStart
         super.init(progress: progress)
     }
-
 
     private var backgroundTask: UIBackgroundTaskIdentifier?
     private func startBackgroundTask() {
@@ -119,11 +130,9 @@ public class DatabaseSaver: ProgressObserver {
         appShared.endBackgroundTask(bgTask)
     }
 
-
     override func progressDidChange(progress: ProgressEx) {
         notifyDidChangeProgress(progress: progress)
     }
-
 
     public func save() {
         operationQueue.addOperation { [self] in
@@ -147,8 +156,12 @@ public class DatabaseSaver: ProgressObserver {
     private func phase1_startReadingRemoteDatabase(timeout: Timeout) {
         assert(operationQueue.isCurrent)
 
-        if relatedTasks.contains(.backupOriginal) {
-            maybeBackupOriginal(originalData: databaseFile.data)
+        if relatedTasks.contains(.backupOriginal),
+           !maybeBackupOriginal(originalData: databaseFile.data)
+        {
+            let error = DatabaseError.saveError(reason: LString.Error.failedToCreateDatabaseBackup)
+            finalize(withError: error)
+            return
         }
 
         databaseFile.setData(ByteArray(), updateHash: false)
@@ -161,7 +174,7 @@ public class DatabaseSaver: ProgressObserver {
             progress.addChild(
                 database.initProgress(),
                 withPendingUnitCount: encryptionUnitCount)
-            outData = try database.save() 
+            outData = try database.save()
             databaseFile.setData(outData, updateHash: false)
             progress.completedUnitCount = ProgressSteps.didEncryptDatabase
         } catch {
@@ -263,20 +276,31 @@ public class DatabaseSaver: ProgressObserver {
         )
     }
 
-
-    private func maybeBackupOriginal(originalData: ByteArray) {
+    private func maybeBackupOriginal(originalData: ByteArray) -> Bool {
         assert(self.operationQueue.isCurrent)
-        guard Settings.current.isBackupDatabaseOnSave else {
-            return
+        switch backupPolicy {
+        case .automatic:
+            guard Settings.current.isBackupDatabaseOnSave else {
+                return true
+            }
+        case .required:
+            if let isBackupAllowedByOrg = ManagedAppConfig.shared.getBoolIfLicensed(.backupDatabaseOnSave),
+               !isBackupAllowedByOrg
+            {
+                Diag.error("Database backups are disabled by the organization, cancelling required backup")
+                return false
+            }
         }
+
         progress.completedUnitCount = ProgressSteps.willMakeBackup
         progress.status = LString.Progress.makingDatabaseBackup
 
         let nameTemplate = databaseFile.visibleFileName
-        FileKeeper.shared.makeBackup(
+        return FileKeeper.shared.makeBackup(
             nameTemplate: nameTemplate,
             mode: .timestamped,
-            contents: originalData)
+            contents: originalData
+        )
     }
 
     private func performPostSaveTasks(savedData: ByteArray) {
@@ -365,7 +389,7 @@ public class DatabaseSaver: ProgressObserver {
             case .lowMemoryWarning:
                 notifyDidFailSaving(with: error)
             }
-            return 
+            return
         case let dbError as DatabaseError:
             Diag.error("""
                 Database saving error. [
@@ -375,7 +399,7 @@ public class DatabaseSaver: ProgressObserver {
                 """)
         case let fileAccessError as FileAccessError:
             Diag.error("Failed to open remote file [message: \(fileAccessError.localizedDescription)]")
-        default: 
+        default:
             Diag.error("Database saving error. [isCancelled: \(progress.isCancelled), message: \(error.localizedDescription)]")
         }
 

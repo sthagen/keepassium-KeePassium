@@ -20,11 +20,16 @@ extension SearchHelper {
         var relevantEntries = [ScoredItem]()
         if let passkeyRelyingParty {
             relevantEntries = performSearch(in: database, relyingParty: passkeyRelyingParty)
-        } else {
+        }
+
+        if relevantEntries.isEmpty {
             for si in serviceIdentifiers {
                 switch si.type {
                 case .domain:
                     let partialResults = performSearch(in: database, domain: si.identifier)
+                    relevantEntries.append(contentsOf: partialResults)
+                case .app:
+                    let partialResults = performSearch(in: database, url: "app://" + si.identifier)
                     relevantEntries.append(contentsOf: partialResults)
                 case .URL:
                     let partialResults = performSearch(in: database, url: si.identifier)
@@ -50,8 +55,8 @@ extension SearchHelper {
 extension SearchHelper {
 
     private func performSearch(in database: Database, url: String) -> [ScoredItem] {
-        guard let url = URL.from(malformedString: url) else { return [] }
-        let parsedHost = DomainNameHelper.shared.parse(url: url) 
+        guard let url = URL.normalized(from: url, for: .matching) else { return [] }
+        let parsedHost = DomainNameHelper.shared.parse(url: url)
 
         var allEntries = [Entry]()
         guard let rootGroup = database.root else { return [] }
@@ -129,14 +134,16 @@ extension SearchHelper {
     }
 
     private func getSimilarity(domain: String, entry: Entry, options: String.CompareOptions) -> Double {
-        let urlScore = howSimilar(domain: domain, with: URL.from(malformedString: entry.resolvedURL))
+        let urlScore = howSimilar(
+            domain: domain,
+            with: URL.normalized(from: entry.resolvedURL, for: .matching))
         let titleScore = entry.resolvedTitle.localizedContains(domain, options: options) ? 0.8 : 0.0
         let notesScore = entry.resolvedNotes.localizedContains(domain, options: options) ? 0.5 : 0.0
 
         if let entry2 = entry as? Entry2 {
             let altURLScore = howSimilar(
                 domain: domain,
-                with: URL.from(malformedString: entry2.overrideURL))
+                with: URL.normalized(from: entry2.overrideURL, for: .matching))
             let maxScoreSoFar = max(urlScore, titleScore, notesScore, altURLScore)
             if maxScoreSoFar >= 0.5 {
                 return maxScoreSoFar
@@ -184,14 +191,14 @@ extension SearchHelper {
                let port2 = url2.port,
                port1 != port2
             {
-                portMismatchPenalty = -0.2 
+                portMismatchPenalty = -0.2
             }
             guard url2.path.isNotEmpty else { return 0.7 }
             let lowercasePath1 = url1.path.localizedLowercase
             let lowercasePath2 = url2.path.localizedLowercase
             let commonPrefixCount = Double(lowercasePath1.commonPrefix(with: lowercasePath2).count)
             let maxPathCount = Double(max(lowercasePath1.count, lowercasePath2.count))
-            let pathSimilarity = commonPrefixCount / maxPathCount 
+            let pathSimilarity = commonPrefixCount / maxPathCount
 
             return 0.7 + portMismatchPenalty + 0.3 * pathSimilarity
         } else {
@@ -210,7 +217,7 @@ extension SearchHelper {
         let urlScore = howSimilar(
             url,
             parsedHost: parsedHost,
-            with: URL.from(malformedString: entry.resolvedURL)
+            with: URL.normalized(from: entry.resolvedURL, for: .matching)
         )
 
         var titleScore = 0.0
@@ -242,7 +249,7 @@ extension SearchHelper {
         let altURLScore = howSimilar(
             url,
             parsedHost: parsedHost,
-            with: URL.from(malformedString: entry2.overrideURL))
+            with: URL.normalized(from: entry2.overrideURL, for: .matching))
         let maxScoreSoFar = max(urlScore, titleScore, notesScore, altURLScore)
 
         let customFieldValues = entry2.fields

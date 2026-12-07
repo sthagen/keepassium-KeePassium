@@ -13,23 +13,9 @@ extension DatabaseViewerCoordinator {
         weak var group: Group?
         weak var coordinator: DatabaseViewerCoordinator?
 
-        private let statusLabel: UILabel = {
-            let label = UILabel()
-            label.textColor = .primaryText
-            label.font = .preferredFont(forTextStyle: .footnote)
-            label.adjustsFontForContentSizeCategory = true
-            label.textAlignment = .center
-            label.numberOfLines = 2
-            label.lineBreakMode = .byWordWrapping
-            label.text = LString.statusCheckingDatabaseForExternalChanges
-            return label
-        }()
-        private let statusLabelItem: UIBarButtonItem
-
         init(for group: Group?, coordinator: DatabaseViewerCoordinator? = nil) {
             self.group = group
             self.coordinator = coordinator
-            self.statusLabelItem = UIBarButtonItem(customView: statusLabel)
         }
 
         func getLeftBarButtonItems(mode: GroupViewerToolbarMode) -> [UIBarButtonItem]? {
@@ -47,7 +33,7 @@ extension DatabaseViewerCoordinator {
             case let .normal(showsSearchResults):
                 let groupActionsButton = UIBarButtonItem(
                     title: LString.titleGroupMenu,
-                    image: .symbol(.ellipsisCircle))
+                    image: .symbol(.standaloneMore))
                 groupActionsButton.preferredMenuElementOrder = .fixed
                 groupActionsButton.menu = makeGroupActionsMenu(
                     for: group,
@@ -107,25 +93,7 @@ extension DatabaseViewerCoordinator.ToolbarDecorator {
         toolbarItems.append(databaseToolsButton)
         toolbarItems.append(.flexibleSpace())
 
-        let status = coordinator._databaseUpdateCheckStatus
-        switch status {
-        case .idle:
-            let reloadDatabaseButton = UIBarButtonItem(
-                systemItem: .refresh,
-                primaryAction: UIAction { [weak coordinator] _ in
-                    coordinator?._reloadDatabase()
-                }
-            )
-            reloadDatabaseButton.title = LString.actionReloadDatabase
-            toolbarItems.append(reloadDatabaseButton)
-        case .inProgress, .failed, .upToDate:
-            UIView.transition(with: statusLabel, duration: 0.3, options: .transitionCrossDissolve) {
-                [weak statusLabel] in
-                statusLabel?.text = status.description
-            }
-            toolbarItems.append(statusLabelItem)
-        }
-
+        toolbarItems.append(makeReloadDatabaseButton(coordinator: coordinator))
         toolbarItems.append(.flexibleSpace())
         let appSettingsButton = UIBarButtonItem(
             title: LString.titleSettings,
@@ -138,6 +106,40 @@ extension DatabaseViewerCoordinator.ToolbarDecorator {
         toolbarItems.append(appSettingsButton)
 
         return toolbarItems
+    }
+
+    private func makeReloadDatabaseButton(coordinator: DatabaseViewerCoordinator) -> UIBarButtonItem {
+        let status = coordinator._databaseUpdateCheckStatus
+        let button: UIBarButtonItem
+        switch status {
+        case .idle:
+            button = UIBarButtonItem(
+                systemItem: .refresh,
+                primaryAction: UIAction { [weak coordinator] _ in
+                    coordinator?._reloadDatabase()
+                }
+            )
+            button.title = LString.actionReloadDatabase
+            return button
+        case .inProgress:
+            let spinner = UIActivityIndicatorView(style: .medium)
+            spinner.startAnimating()
+            spinner.accessibilityLabel = status.description
+            button = UIBarButtonItem(customView: spinner)
+        case .upToDate:
+            button = UIBarButtonItem(image: .symbol(.checkmark))
+        case let .failed(message):
+            button = UIBarButtonItem(
+                image: .symbol(.exclamationMarkTriangle),
+                primaryAction: UIAction { [weak coordinator] _ in
+                    coordinator?._showDatabaseUpdateCheckError(message)
+                }
+            )
+            button.tintColor = .warningMessage
+        }
+        button.title = status.description
+        button.accessibilityLabel = status.description
+        return button
     }
 
     private func makeGroupActionsMenu(
@@ -346,6 +348,14 @@ extension DatabaseViewerCoordinator.ToolbarDecorator {
                 coordinator?._showEncryptionSettings()
             }
         )
+        let databaseCleanupAction = UIAction(
+            title: LString.databaseCleanupTitle,
+            image: .symbol(.databaseCleanup),
+            attributes: permissions.contains(.cleanupDatabase) ? [] : [.disabled],
+            handler: { [weak coordinator] _ in
+                coordinator?._showDatabaseCleanupTool()
+            }
+        )
 
         let frequentMenu = UIMenu.make(
             options: [.displayInline],
@@ -361,6 +371,7 @@ extension DatabaseViewerCoordinator.ToolbarDecorator {
             children: [
                 changeMasterKeyAction,
                 permissions.contains(.changeEncryptionSettings) ? encryptionSettingsAction : nil,
+                permissions.contains(.cleanupDatabase) ? databaseCleanupAction : nil,
             ]
         )
         let lockMenu = UIMenu(options: [.displayInline], children: [lockDatabaseAction])
@@ -392,7 +403,7 @@ extension DatabaseViewerCoordinator.ToolbarDecorator {
             )
             bulkFaviconDownloadButton.isEnabled = selectedItems.contains(where: {
                 guard let urlString = ($0 as? Entry2)?.resolvedURL else { return false }
-                return URL.from(malformedString: urlString) != nil
+                return URL.normalized(from: urlString, for: .opening) != nil
             })
             toolbarItems.append(bulkFaviconDownloadButton)
         }

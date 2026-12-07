@@ -1,6 +1,97 @@
 #CHANGELOG
 
-## [2.6.173] - 2025-05-23
+## [2.6.177] - 2026-11-27
+
+### Improved
+
+- UI refresh to iOS 26/27 design: app history, icon pickers, about, tip box, app history, announcements, macOS AutoFill setup
+- Updated translations
+
+### Changed
+
+- This version requires at least iOS 18 / macOS 15
+- Org: Updated to Intune SDK 22.2.0 and MSAL 2.18.1
+
+### Fixed
+
+- Crash on DB reload on iOS 27.2 (#552, regression in 2.6.176) [thanks, everyone]
+- False-positive detection of external DB changes [thanks, everyone]
+- macOS: included S3 to the internet access policy
+- macOS: manual app reset was unreachable on macOS 27
+- macOS: adding a custom field scrolled the entry editor (#517) [thanks, freppair, everyone]
+- macOS: main toolbar disappearing at times
+- Minor UI fixes here and there
+
+
+## [2.6.176] - 2026-11-16
+
+### Improved
+
+- File picker dialogs unified to include both system picker and direct connections
+- UI partially updated to iOS 26/27 design language: passcode input, group editor, DB unlocker, DB creator, DB key changer, AutoFill setup, premium upgrade, onboarding
+- Switched to StoreKit 2
+
+### Fixed
+
+- macOS: popup menus disappearing on macOS 27.2 (#552) [thanks, everyone]
+- AutoFill: enforce app protection in Quick AutoFill mode (#545) [thanks, Malte, Ray, everyone]
+- macOS: session lock erroneously detected as reboot (#484) [thanks, Stuart]
+- Device lock interfering with user-idle timeout
+- Keyboard navigation tracked as user activity
+- App protection's cover could be misplaced on iOS 26/27
+- macOS: app/DB locks triggered by switching between app's own windows [thanks, everyone]
+- File export sheet could appear empty on iOS 27 [thanks, everyone]
+
+
+## [2.6.175] - 2026-09-21
+
+### Fixed
+
+- Possible attachment corruption (#482) [thanks, lajawi, makulatur, schuch]
+- Quick AutoFill crash (regression in 2.6.174) (#539) [thanks, everyone]
+- Searchable groups nested in non-searchable ones were ignored [thanks, John]
+- Some files appeared stuck refreshing [thanks, everyone]
+- Refresh performance in large file lists
+- Minor UI issues in DB Cleaner and S3 setup dialog
+
+## [2.6.174] - 2026-08-20
+
+### Added
+
+- Direct in-app support for S3-compatible storage (#500) [thanks, everyone]
+- Database cleanup tool 
+- AutoFill: Safari extension to prevent auto-submission after AutoFill [thanks, u/xxx_h3man_xxx and u/notthobal]
+
+### Improved
+
+- Online docs open in the app's language, when available
+- macOS: Import from Bitwarden includes passkeys now
+- Custom icons can be imported from Files/Finder [thanks, c3r34lk1ll3r]
+- Entry attachments get sorted alphabetically [thanks, Shawn]
+- Org: Added `allowCredentialImport` to managed AppConfig
+
+### Fixed
+
+- AutoFill: Sometimes did not recognize premium status [thanks, everyone]
+- Loading of DBs with nameless custom fields [thanks, everyone]
+- AutoFill: Automatching on sites that expect passkeys by default [thanks, Matt]
+- AutoFill: Add URL normalization (#495) [thanks, BenK885]
+- AutoFill: Avoid remembering redundant context URLs [thanks, u/logical_matrix]
+- Parsing of P-256 private keys imported from Bitwarden (#523) [thanks, daaku and KyleDSwarner]
+- Exporting of attachments without file extension [thanks, Stefan]
+- AutoFill: Opening system AutoFill settings
+- macOS: Import of nested Bitwarden folders
+- Prevented possible DB unlock racing
+- macOS: Disabled import into read-only groups and KDB files
+- Disabled favicon auto-download for KDB format
+- Code cleanup in photo picker [thanks, stakeswky]
+- App history differentiates the currently active and fallback license
+- macOS: Import of password-only items from 1PUX files
+- macOS: Group selection in move/copy dialog on macOS [thanks, Dirk]
+- Visibility of space in custom passphrase separator [thanks, Matthias]
+
+
+## [2.6.173] - 2026-05-23
 
 ### Improved
 

@@ -49,6 +49,7 @@ final class DatabaseViewerCoordinator: BaseCoordinator {
 
     internal var _initialGroupUUID: UUID?
     internal var _initialEntryUUID: UUID?
+    internal let _isCustomTransitionAllowed: Bool
     internal weak var _currentGroup: Group?
     internal weak var _currentEntry: Entry?
 
@@ -105,7 +106,8 @@ final class DatabaseViewerCoordinator: BaseCoordinator {
         databaseFile: DatabaseFile,
         context: DatabaseReloadContext?,
         loadingWarnings: DatabaseLoadingWarnings?,
-        autoTypeHelper: AutoTypeHelper?
+        autoTypeHelper: AutoTypeHelper?,
+        isCustomTransitionAllowed: Bool
     ) {
         self._splitViewController = splitViewController
         self._databaseFile = databaseFile
@@ -114,6 +116,7 @@ final class DatabaseViewerCoordinator: BaseCoordinator {
         self._autoTypeHelper = autoTypeHelper
         self._initialGroupUUID = context?.groupUUID
         self._initialEntryUUID = context?.entryUUID
+        self._isCustomTransitionAllowed = isCustomTransitionAllowed
         super.init(router: primaryRouter)
 
         actionsManager = ActionsManager(coordinator: self)
@@ -142,11 +145,6 @@ final class DatabaseViewerCoordinator: BaseCoordinator {
             self?._processJustOpenedDatabase()
         }
 
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(sceneDidBecomeActive),
-            name: UIScene.didActivateNotification,
-            object: nil)
         refresh(animated: false)
     }
 
@@ -223,7 +221,8 @@ final class DatabaseViewerCoordinator: BaseCoordinator {
 }
 
 extension DatabaseViewerCoordinator {
-    @objc private func sceneDidBecomeActive(_ notification: Notification) {
+    override func _didBecomeActive(_ notification: Notification) {
+        super._didBecomeActive(notification)
         _lockDatabaseIfExpired()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             self?._checkAndProcessExternalChanges()
@@ -240,6 +239,10 @@ extension DatabaseViewerCoordinator {
 
         if _maybeApplyAndSavePendingChanges(recoveryMode: false) {
             return
+        }
+
+        if !_databaseFile.originalReference.isRefreshingInfo {
+            _checkAndProcessExternalChanges()
         }
 
         if _announcementCount == 0 {

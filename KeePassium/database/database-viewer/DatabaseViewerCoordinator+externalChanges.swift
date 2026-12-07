@@ -17,7 +17,7 @@ extension DatabaseViewerCoordinator {
     internal func _checkAndProcessExternalChanges() {
         wasDatabaseModifiedExternally { [weak self] result in
             guard let self else { return }
-            _updateAnnouncements()
+            refresh(animated: true)
             switch result {
             case let .hasChanged(behavior):
                 processDatabaseChange(behavior: behavior)
@@ -48,17 +48,16 @@ extension DatabaseViewerCoordinator {
             break
         }
 
-        let currentHash: FileInfo.ContentHash?
-        if let fileInfo = dbRef.getCachedInfoSync(canFetch: false) {
-            currentHash = fileInfo.hash
-            guard currentHash != nil else {
-                Diag.debug("File provider does not support content hash, skipping")
-                completion(.isTheSame)
-                return
-            }
-        } else {
-            Diag.info("Current content hash unknown, but should be. Checking again")
-            currentHash = nil
+        let cachedInfo = dbRef.getCachedInfoSync(canFetch: false)
+        if let cachedInfo,
+            cachedInfo.hash == nil
+        {
+            Diag.debug("File provider does not support content hash, skipping")
+            completion(.isTheSame)
+            return
+        }
+        if cachedInfo == nil {
+            Diag.debug("Current content hash unknown, refreshing")
         }
 
         changeDatabaseUpdateCheckStatus(to: .inProgress)
@@ -69,13 +68,18 @@ extension DatabaseViewerCoordinator {
             timeout: Timeout(duration: timeoutDuration),
             completionQueue: .main
         ) { [weak self] result in
-            guard let self else { return }
+            guard let self else { return false }
             switch result {
             case let .success(info):
+                guard let currentHash = cachedInfo?.hash else {
+                    changeDatabaseUpdateCheckStatus(to: .upToDate)
+                    completion(.isTheSame)
+                    return true
+                }
                 guard let newHash = info.hash else {
                     changeDatabaseUpdateCheckStatus(to: .idle)
                     completion(.isTheSame)
-                    return
+                    return false
                 }
                 if newHash != currentHash {
                     changeDatabaseUpdateCheckStatus(to: .idle)
@@ -85,10 +89,12 @@ extension DatabaseViewerCoordinator {
                     changeDatabaseUpdateCheckStatus(to: .upToDate)
                     completion(.isTheSame)
                 }
+                return false
             case let .failure(error):
                 Diag.error("Reading database file info failed [message: \(error.localizedDescription)]")
-                changeDatabaseUpdateCheckStatus(to: .failed)
+                changeDatabaseUpdateCheckStatus(to: .failed(message: error.localizedDescription))
                 completion(.isTheSame)
+                return false
             }
         }
     }
@@ -150,5 +156,16 @@ extension DatabaseViewerCoordinator {
             }
         }
         _topGroupViewer?.refresh(animated: true)
+    }
+}
+
+extension DatabaseViewerCoordinator {
+    internal func _showDatabaseUpdateCheckError(_ message: String) {
+        let alert = UIAlertController.make(
+            title: LString.statusDatabaseFileUpdateFailed,
+            message: message,
+            dismissButtonTitle: LString.actionOK
+        )
+        _presenterForModals.present(alert, animated: true)
     }
 }

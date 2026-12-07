@@ -32,6 +32,20 @@ class BaseCoordinator: NSObject, Coordinator, Refreshable, SettingsObserver {
 
     public func start() {
         settingsNotifications.startObserving()
+
+        if ProcessInfo.isRunningOnMac {
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(_didBecomeActive),
+                name: Notification.Name.nsApplicationDidBecomeActiveNotificationName,
+                object: nil)
+        } else {
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(_didBecomeActive),
+                name: UIScene.didActivateNotification,
+                object: nil)
+        }
     }
 
     public func refresh() {
@@ -81,13 +95,23 @@ class BaseCoordinator: NSObject, Coordinator, Refreshable, SettingsObserver {
     }
 
     func settingsDidChange(key: Settings.Keys) {
-        guard key != .recentUserActivityTimestamp else { return }
-        refresh()
+        switch key {
+        case .recentUserActivityTimestamp,
+             .entryViewerPage,
+             .passwordGeneratorConfig,
+             .textScale:
+            return
+        default:
+            refresh()
+        }
     }
 }
 
 extension BaseCoordinator {
     @objc internal func _premiumStatusDidChange() {
         refresh()
+    }
+
+    @objc internal func _didBecomeActive(_ notification: Notification) {
     }
 }

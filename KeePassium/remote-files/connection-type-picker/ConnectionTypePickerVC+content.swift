@@ -13,25 +13,12 @@ extension ConnectionTypePickerVC {
         connectionType.fileProvider.isAllowed
     }
 
-    internal func _isConnectionEnabled(_ connectionType: RemoteConnectionType) -> Bool {
-        return !_isBusy && _isConnectionAllowed(connectionType)
-    }
-
-    internal func _isSelectableCell(at indexPath: IndexPath) -> Bool {
-        switch _dataSource.itemIdentifier(for: indexPath) {
-        case let .service(_, status):
-            return status.isAllowed && !status.isBusy
-        case let .remoteConnection(_, status):
-            return status.isAllowed && !status.isBusy
-        case let .systemPicker(status):
-            return status.isAllowed && !status.isBusy
-        case .none:
-            assertionFailure("Unexpected item type")
-            return false
+    internal func _toggleExpanded(_ item: Item) {
+        guard let indexPath = _dataSource.indexPath(for: item),
+              let section = _dataSource.sectionIdentifier(for: indexPath.section)
+        else {
+            return
         }
-    }
-
-    internal func _toggleExpanded(_ item: Item, section: Section) {
         var snapshot = _dataSource.snapshot(for: section)
         guard snapshot.contains(item) else { return }
         if snapshot.isExpanded(item) {
@@ -46,61 +33,86 @@ extension ConnectionTypePickerVC {
 }
 
 extension ConnectionTypePickerVC {
+
     internal func _applySnapshot(animated: Bool) {
-        var snapshot = Snapshot()
-        let remoteConnectionsSection = Section.remoteConnections(
-            header: LString.directConnectionTitle,
-            footer: LString.directConnectionDescription
-        )
-
-        var sectionSnapshot = SectionSnapshot()
-        for service in RemoteConnectionType.Service.allCases {
-            append(service: service, to: &sectionSnapshot)
+        var areAllSectionsEmpty = true
+        if let localStorageSectionSnapshot = makeLocalStorageSection() {
+            areAllSectionsEmpty = areAllSectionsEmpty && localStorageSectionSnapshot.items.isEmpty
+            _dataSource.apply(localStorageSectionSnapshot, to: .localStorage)
         }
-        if sectionSnapshot.items.count > 0 {
-            snapshot.appendSections([remoteConnectionsSection])
+        if let remoteStorageSectionSnapshot = makeRemoteConnectionsSection() {
+            areAllSectionsEmpty = areAllSectionsEmpty && remoteStorageSectionSnapshot.items.isEmpty
+            _dataSource.apply(remoteStorageSectionSnapshot, to: .remoteConnections)
         }
-
-        var areAllSectionsEmpty = sectionSnapshot.items.isEmpty
-        let areOtherLocationsAllowed = ManagedAppConfig.shared.areSystemFileProvidersAllowed
-        if showsOtherLocations && areOtherLocationsAllowed {
-            areAllSectionsEmpty = false
-            let otherLocationsSection = Section.otherLocations(
-                header: nil,
-                footer: LString.integrationViaFilesAppDescription
-            )
-            snapshot.appendSections([otherLocationsSection])
-            snapshot.appendItems(
-                [.systemPicker(status: Item.Status(
-                    isAllowed: areOtherLocationsAllowed,
-                    isBusy: _isBusy,
-                    needsPremium: false))
-                ],
-                toSection: otherLocationsSection
-            )
+        if let otherLocationsSectionSnapshot = makeOtherLocationsSection() {
+            areAllSectionsEmpty = areAllSectionsEmpty && otherLocationsSectionSnapshot.items.isEmpty
+            _dataSource.apply(otherLocationsSectionSnapshot, to: .otherLocations)
         }
 
         if areAllSectionsEmpty {
             contentUnavailableConfiguration = makeContentUnavailableConfiguration()
-            _dataSource.apply(snapshot, animatingDifferences: animated)
+            let emptySnapshot = Snapshot()
+            _dataSource.apply(emptySnapshot, animatingDifferences: animated)
         } else {
             contentUnavailableConfiguration = nil
-            _dataSource.apply(snapshot, animatingDifferences: animated)
-            if sectionSnapshot.items.count > 0 {
-                _dataSource.apply(sectionSnapshot, to: remoteConnectionsSection, animatingDifferences: animated)
-            }
         }
     }
 
-    private func append(service: RemoteConnectionType.Service, to sectionSnapshot: inout SectionSnapshot) {
-        let serviceConnections = RemoteConnectionType.allValues
-            .filter { service.contains(connectionType: $0) }
-            .filter { _isConnectionAllowed($0) }
+    private func makeLocalStorageSection() -> SectionSnapshot? {
+        let isLocalStorageAllowed = FileProvider.localStorage.isAllowed
+        guard showsOtherLocations && isLocalStorageAllowed else {
+            return nil
+        }
+        var sectionSnapshot = SectionSnapshot()
+        let status = Item.Status(isAllowed: isLocalStorageAllowed, isBusy: _isBusy, needsPremium: false)
+        sectionSnapshot.append([.localStorage(status: status)])
+        return sectionSnapshot
+    }
 
-        guard serviceConnections.count > 0 else { return }
+    private func makeOtherLocationsSection() -> SectionSnapshot? {
+        guard !ProcessInfo.isRunningOnMac else {
+            return nil
+        }
+        let areOtherLocationsAllowed = ManagedAppConfig.shared.areSystemFileProvidersAllowed
+        guard showsOtherLocations && areOtherLocationsAllowed else {
+            return nil
+        }
+        var sectionSnapshot = SectionSnapshot()
+        let status = Item.Status(isAllowed: areOtherLocationsAllowed, isBusy: _isBusy, needsPremium: false)
+        sectionSnapshot.append([.systemPicker(status: status)])
+        return sectionSnapshot
+    }
 
-        if serviceConnections.count == 1,
-           let theOnlyConnection = serviceConnections.first
+    private func makeRemoteConnectionsSection() -> SectionSnapshot? {
+        var remoteSectionSnapshot = SectionSnapshot()
+        for service in RemoteConnectionType.Service.allCases {
+            let allowedConnections = RemoteConnectionType.allValues
+                .filter { service.contains(connectionType: $0) }
+                .filter { _isConnectionAllowed($0) }
+
+            appendServiceConnections(
+                service: service,
+                connections: allowedConnections,
+                to: &remoteSectionSnapshot
+            )
+
+        }
+        if remoteSectionSnapshot.items.isEmpty {
+            return nil
+        } else {
+            return remoteSectionSnapshot
+        }
+    }
+
+    private func appendServiceConnections(
+        service: RemoteConnectionType.Service,
+        connections: [RemoteConnectionType],
+        to sectionSnapshot: inout SectionSnapshot
+    ) {
+        guard connections.count > 0 else { return }
+
+        if connections.count == 1,
+           let theOnlyConnection = connections.first
         {
             let theOnlyConnectionItem = Item.remoteConnection(
                 theOnlyConnection,
@@ -117,13 +129,13 @@ extension ConnectionTypePickerVC {
         let serviceItem = Item.service(
             service: service,
             status: .init(
-                isAllowed: serviceConnections.contains(where: { _isConnectionAllowed($0) }),
+                isAllowed: connections.contains(where: { _isConnectionAllowed($0) }),
                 isBusy: _isBusy,
                 needsPremium: false
             )
         )
         sectionSnapshot.append([serviceItem])
-        let connectionItems = serviceConnections.map { connectionType in
+        let connectionItems = connections.map { connectionType in
             Item.remoteConnection(connectionType, status: Item.Status(
                 isAllowed: _isConnectionAllowed(connectionType),
                 isBusy: _isBusy,

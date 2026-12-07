@@ -45,6 +45,8 @@ final public class RouterNavigationController: UINavigationController {
     }
 
     private func setupBarAppearance() {
+        if #available(iOS 26, *) { return }
+
         let navBarAppearance = UINavigationBarAppearance()
         navBarAppearance.configureWithDefaultBackground()
         navBarAppearance.backgroundColor = .systemBackground
@@ -81,6 +83,8 @@ final public class NavigationRouter: NSObject {
     private weak var oldDelegate: UINavigationControllerDelegate?
 
     weak var dismissAttemptDelegate: NavigationRouterDismissAttemptDelegate?
+
+    private var pendingIdleActions = [() -> Void]()
 
     private var progressOverlay: ProgressOverlay?
     private var wasModalInPresentation = false
@@ -135,7 +139,7 @@ final public class NavigationRouter: NSObject {
     }
 
     deinit {
-        popAll() 
+        popAll()
         navigationController.delegate = oldDelegate
     }
 
@@ -145,7 +149,7 @@ final public class NavigationRouter: NSObject {
         #endif
         navigationController.dismiss(animated: animated, completion: {
             // swiftlint:disable:next closure_parameter_position
-            [self] in 
+            [self] in
             self.popAll(completion: completion)
         })
     }
@@ -170,16 +174,11 @@ final public class NavigationRouter: NSObject {
         navigationController.present(viewController, animated: animated, completion: completion)
     }
 
-    public func prepareCustomTransition(
-        duration: CFTimeInterval = 0.5,
-        type: CATransitionType = .fade,
-        timingFunction: CAMediaTimingFunctionName = .linear
-    ) {
+    public func prepareCrossFade(duration: CFTimeInterval) {
         let transition = CATransition()
+        transition.type = .fade
         transition.duration = duration
-        transition.timingFunction = CAMediaTimingFunction(name: timingFunction)
-        transition.type = type
-        transition.isRemovedOnCompletion = true
+        transition.timingFunction = CAMediaTimingFunction(name: .linear)
         navigationController.view.layer.add(transition, forKey: kCATransition)
     }
 
@@ -219,7 +218,7 @@ final public class NavigationRouter: NSObject {
         }
 
         navigationController.dismiss(animated: animated, completion: { [self, completion] in
-            self.firePopHandler(for: navigationController.topViewController!) 
+            self.firePopHandler(for: navigationController.topViewController!)
             if let collapsedSplitNavVC = navigationController.parent as? UINavigationController,
                isCollapsedSplitVC(collapsedSplitNavVC)
             {
@@ -271,6 +270,26 @@ final public class NavigationRouter: NSObject {
             navigationController.setViewControllers([UIViewController()], animated: false)
         }
         completion?()
+    }
+
+    public func runOnceIdle(_ handler: @escaping () -> Void) {
+        guard let transitionCoordinator = navigationController.transitionCoordinator else {
+            handler()
+            return
+        }
+        pendingIdleActions.append(handler)
+
+        transitionCoordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            DispatchQueue.main.async { [weak self] in
+                self?.runPendingIdleActions()
+            }
+        }
+    }
+
+    private func runPendingIdleActions() {
+        let actions = pendingIdleActions
+        pendingIdleActions.removeAll()
+        actions.forEach { $0() }
     }
 
     fileprivate func canPopTopViewControllerFromKeyboard() -> Bool {
@@ -330,9 +349,12 @@ extension NavigationRouter: UINavigationControllerDelegate {
         didShow viewController: UIViewController,
         animated: Bool
     ) {
+        defer {
+            runPendingIdleActions()
+        }
         guard let fromVC = navigationController.transitionCoordinator?.viewController(forKey: .from),
               !navigationController.viewControllers.contains(fromVC),
-              !(fromVC is UISplitViewController) 
+              !(fromVC is UISplitViewController)
         else {
             oldDelegate?.navigationController?(
                 navigationController,
@@ -381,7 +403,6 @@ extension NavigationRouter: UIAdaptivePresentationControllerDelegate {
         popAll()
     }
 }
-
 
 extension NavigationRouter: ProgressViewHost {
     public func showProgressView(title: String, allowCancelling: Bool) {

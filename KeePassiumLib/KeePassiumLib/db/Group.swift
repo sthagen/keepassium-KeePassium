@@ -40,6 +40,20 @@ public class Group: DatabaseItem, Eraseable {
         return entries.isEmpty && groups.isEmpty && !notes.isEmpty
     }
 
+    override public var estimatedByteCount: Int {
+        var size = super.estimatedByteCount
+        size += MemoryLayout.size(ofValue: iconID)
+        size += name.utf8.count
+        size += notes.utf8.count
+        size += MemoryLayout.size(ofValue: creationTime)
+        size += MemoryLayout.size(ofValue: lastModificationTime)
+        size += MemoryLayout.size(ofValue: lastAccessTime)
+        size += MemoryLayout.size(ofValue: expiryTime)
+        size += MemoryLayout<Bool>.size
+        size += MemoryLayout<Bool>.size
+        return size
+    }
+
     public var smartGroupQuery: String {
         guard let query = notes.split(maxSplits: 1, whereSeparator: \.isNewline).first else {
             return ""
@@ -75,8 +89,8 @@ public class Group: DatabaseItem, Eraseable {
         erase()
     }
     public func erase() {
-        entries.removeAll() 
-        groups.removeAll() 
+        entries.removeAll()
+        groups.removeAll()
 
         uuid = UUID.ZERO
         iconID = Group.defaultIconID
@@ -100,7 +114,7 @@ public class Group: DatabaseItem, Eraseable {
     }
 
     public func deepClone(makeNewUUIDs: Bool) -> Group {
-        let selfCopy = clone(makeNewUUID: makeNewUUIDs) 
+        let selfCopy = clone(makeNewUUID: makeNewUUIDs)
         groups.forEach {
             let subgroupDeepCopy = $0.deepClone(makeNewUUIDs: makeNewUUIDs)
             selfCopy.add(group: subgroupDeepCopy)
@@ -123,7 +137,6 @@ public class Group: DatabaseItem, Eraseable {
         target.notes = notes
         target.canExpire = canExpire
         target.isDeleted = isDeleted
-
 
         target.creationTime = creationTime
         target.lastModificationTime = lastModificationTime
@@ -266,6 +279,9 @@ public class Group: DatabaseItem, Eraseable {
         }
 
         guard isIncludeChildrenInSearch else {
+            groups.forEach { subgroup in
+                subgroup.filter(query: query, foundEntries: &foundEntries, foundGroups: &foundGroups)
+            }
             return
         }
 
@@ -300,13 +316,13 @@ public class Group: DatabaseItem, Eraseable {
     }
 
     private func findAllEntries(deep: Bool, to foundEntries: inout [Entry]) {
-        guard !isDeleted,
-              isIncludeChildrenInSearch
-        else {
+        guard !isDeleted else {
             return
         }
 
-        foundEntries.append(contentsOf: entries)
+        if isIncludeChildrenInSearch {
+            foundEntries.append(contentsOf: entries)
+        }
 
         if deep {
             groups.forEach { subgroup in

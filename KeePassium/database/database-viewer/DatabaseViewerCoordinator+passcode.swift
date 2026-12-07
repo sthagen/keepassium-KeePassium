@@ -10,12 +10,12 @@ import KeePassiumLib
 
 extension DatabaseViewerCoordinator {
     internal func _startAppProtectionSetup() {
-        let passcodeInputVC = PasscodeInputVC.instantiateFromStoryboard()
+        let passcodeInputVC = PasscodeInputVC(mode: .setup)
         passcodeInputVC.delegate = self
-        passcodeInputVC.mode = .setup
-        passcodeInputVC.modalPresentationStyle = .formSheet
         passcodeInputVC.isCancelAllowed = true
-        _presenterForModals.present(passcodeInputVC, animated: true, completion: nil)
+        let navVC = UINavigationController(rootViewController: passcodeInputVC)
+        navVC.modalPresentationStyle = .formSheet
+        _presenterForModals.present(navVC, animated: true, completion: nil)
     }
 }
 

@@ -17,6 +17,7 @@ protocol DatabaseSaving: DatabaseSaverDelegate {
 
     func saveDatabase(
         _ databaseFile: DatabaseFile,
+        backupPolicy: DatabaseSaver.BackupPolicy,
         onSuccess: (() -> Void)?)
 
     func willStartSaving(databaseFile: DatabaseFile)
@@ -34,6 +35,7 @@ protocol DatabaseSaving: DatabaseSaverDelegate {
 extension DatabaseSaving {
     func saveDatabase(
         _ databaseFile: DatabaseFile,
+        backupPolicy: DatabaseSaver.BackupPolicy = .automatic,
         onSuccess: (() -> Void)? = nil
     ) {
         guard databaseSaver == nil else {
@@ -55,6 +57,7 @@ extension DatabaseSaving {
         databaseSaver = DatabaseSaver(
             databaseFile: databaseFile,
             timeoutDuration: timeoutDuration,
+            backupPolicy: backupPolicy,
             delegate: self)
         databaseSaver!.save()
     }
@@ -71,6 +74,7 @@ extension DatabaseSaving {
             self.fileExportHelper = nil
             self.savingProgressHost?.hideProgressView(animated: true)
             guard let newURL else {
+                self.didCancelSaving(databaseFile: databaseFile)
                 return
             }
             databaseFile.setData(databaseFile.data, updateHash: true)
@@ -127,8 +131,8 @@ extension DatabaseSaving {
                 completion(.cancel)
             case .saveAs:
                 completion(.considerExported)
-                self.databaseSaver = nil 
-                self.saveToAnotherFile(databaseFile: local) 
+                self.databaseSaver = nil
+                self.saveToAnotherFile(databaseFile: local)
             }
         }
 

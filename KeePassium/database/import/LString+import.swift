@@ -15,22 +15,19 @@ extension LString {
         comment: "Name of Apple Passwords' CSV file format"
     )
 
-    public static let titleBitwardenJSON = NSLocalizedString(
-        "[Format/BitwardenJSON]",
-        value: "Bitwarden (.json)",
-        comment: "Name of Bitwarden's JSON file format"
-    )
+    public static let titleBitwardenJSON = "Bitwarden (.json)"
+    public static let titleEnpassJSON = "Enpass (.json)"
+    public static let titleOnePassword1PUX = "1Password (.1pux)"
 
-    public static let titleEnpassJSON = NSLocalizedString(
-        "[Format/EnpassJSON]",
-        value: "Enpass (.json)",
-        comment: "Name of Enpass' JSON file format"
+    public static let importBitwardenAdditionalPasskeyTitleTemplate = NSLocalizedString(
+        "[Import/Bitwarden/AdditionalPasskey/title]",
+        value: "%@ (passkey)",
+        comment: "Title for an additional passkey entry imported from Bitwarden [originalEntryTitleReference: String]"
     )
-
-    public static let titleOnePassword1PUX = NSLocalizedString(
-        "[Format/OnePassword1PUX]",
-        value: "1Password (.1pux)",
-        comment: "Name of 1Password's 1PUX file format"
+    public static let importBitwardenAdditionalPasskeyNotesTemplate = NSLocalizedString(
+        "[Import/Bitwarden/AdditionalPasskey/notes]",
+        value: "This is an additional passkey for \"%@\", imported from Bitwarden.",
+        comment: "Notes for an additional passkey entry imported from Bitwarden [originalEntryTitleReference: String]"
     )
 }
 

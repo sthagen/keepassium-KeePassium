@@ -16,7 +16,7 @@ public class CustomData2: Eraseable {
 
     public class Item: Eraseable {
         public var value: String
-        public var lastModificationTime: Date? 
+        public var lastModificationTime: Date?
 
         init(value: String, lastModificationTime: Date?) {
             self.value = value
@@ -46,7 +46,7 @@ public class CustomData2: Eraseable {
     }
 
     public func erase() {
-        dict.removeAll() 
+        dict.removeAll()
     }
 
     internal func clone() -> CustomData2 {
@@ -56,6 +56,17 @@ public class CustomData2: Eraseable {
             copy.dict.updateValue(value, forKey: key)
         }
         return copy
+    }
+}
+
+extension CustomData2: SizeEstimating {
+    public var estimatedByteCount: Int {
+        return reduce(0) { result, item in
+            result
+            + item.key.utf8.count
+            + item.value.value.utf8.count
+            + (item.value.lastModificationTime != nil ? MemoryLayout<Date>.size : 0)
+        }
     }
 }
 
@@ -97,7 +108,7 @@ extension CustomData2 {
         assert(xml.name == Xml2.item)
         var key: String?
         var value: String?
-        var optionalTimestamp: Date? 
+        var optionalTimestamp: Date?
         for tag in xml.children {
             switch tag.name {
             case Xml2.key:

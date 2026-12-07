@@ -56,6 +56,7 @@ class FilePickerCoordinator: BaseCoordinator, FilePickerVC.Delegate {
         super.init(router: router)
         _filePickerVC.allowedDropUTIs = _allowedDropUTIs
         _filePickerVC.delegate = self
+        fileInfoReloader.delegate = self
         fileKeeperNotifications = FileKeeperNotifications(observer: self)
     }
 
@@ -68,14 +69,10 @@ class FilePickerCoordinator: BaseCoordinator, FilePickerVC.Delegate {
         _pushInitialViewController(_filePickerVC, dismissButtonStyle: _dismissButtonStyle, animated: true)
         refresh(animated: false, reloadInfo: true)
         fileKeeperNotifications.startObserving()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(sceneDidBecomeActive),
-            name: UIScene.didActivateNotification,
-            object: nil)
     }
 
-    @objc private func sceneDidBecomeActive(_ sender: AnyObject?) {
+    override func _didBecomeActive(_ notification: Notification) {
+        super._didBecomeActive(notification)
         refresh(animated: true, reloadInfo: true)
     }
 
@@ -94,18 +91,7 @@ class FilePickerCoordinator: BaseCoordinator, FilePickerVC.Delegate {
 
         showFileRefs(_fileReferences)
         if reloadInfo {
-            fileInfoReloader.getInfo(
-                for: _fileReferences,
-                update: { [weak self] _ in
-                    guard let self else { return }
-                    showFileRefs(self._fileReferences)
-                },
-                completion: { [weak self] in
-                    guard let self else { return }
-                    _fileReferences.sort { sortOrder.compare($0, $1) }
-                    showFileRefs(self._fileReferences)
-                }
-            )
+            fileInfoReloader.start(_fileReferences)
         }
         _updateAnnouncements()
         _filePickerVC.refresh(animated: animated)
@@ -119,7 +105,7 @@ class FilePickerCoordinator: BaseCoordinator, FilePickerVC.Delegate {
         case .backupFilesVisible:
             refresh(animated: false, reloadInfo: true)
         case .filesSortOrder:
-            fallthrough
+            return
         default:
             return
         }
@@ -283,5 +269,15 @@ class FilePickerCoordinator: BaseCoordinator, FilePickerVC.Delegate {
 extension FilePickerCoordinator: FileKeeperObserver {
     func fileKeeperDidUpdate() {
         refresh(animated: true, reloadInfo: true)
+    }
+}
+
+extension FilePickerCoordinator: FileInfoReloaderDelegate {
+    func fileInfoDidChange(in reloader: FileInfoReloader, allFinished: Bool) {
+        if allFinished {
+            let sortOrder = Settings.current.filesSortOrder
+            _fileReferences.sort { sortOrder.compare($0, $1) }
+        }
+        showFileRefs(_fileReferences)
     }
 }

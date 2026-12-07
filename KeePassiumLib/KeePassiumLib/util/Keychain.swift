@@ -8,11 +8,23 @@
 
 import CryptoKit
 import LocalAuthentication
+import OSLog
 
 public enum KeychainError: LocalizedError {
     case generic(code: Int)
+    case keychainLocked
     case unexpectedFormat
     case serializationError
+
+    init(status: OSStatus) {
+        if status == errSecInteractionNotAllowed {
+            Diag.warning("Keychain is not accessible [code: \(Int(status))]")
+            self = .keychainLocked
+            return
+        }
+        Diag.error("Keychain error [code: \(Int(status))]")
+        self = .generic(code: Int(status))
+    }
 
     public var errorDescription: String? {
         switch self {
@@ -24,6 +36,8 @@ public enum KeychainError: LocalizedError {
                     value: "Keychain error (code %d) ",
                     comment: "Generic error message about system keychain. [errorCode: Int]"),
                 code)
+        case .keychainLocked:
+            return KeychainError.generic(code: Int(errSecInteractionNotAllowed)).errorDescription
         case .unexpectedFormat:
             return NSLocalizedString(
                 "[KeychainError/unexpectedFormat] Keychain error: unexpected data format",
@@ -37,6 +51,7 @@ public enum KeychainError: LocalizedError {
 }
 
 public class Keychain {
+    let log = Logger(subsystem: "com.keepassium", category: "Keychain")
     public static let shared = Keychain()
 
     private static let accessGroup: String? = nil
@@ -56,6 +71,7 @@ public class Keychain {
     private let premiumPurchaseHistory = "premiumPurchaseHistory"
     private let deviceBootTimestamp = "deviceBootTimestamp"
     private let userActivityTimestamp = "userActivityTimestamp"
+    private let dataLockedFlag = "dataLockedFlag"
 
     private let premiumExpiryDateAccount = "premiumExpiryDate"
     private let premiumProductAccount = "premiumProductID"
@@ -65,7 +81,12 @@ public class Keychain {
 
     private var hasWarnedAboutMissingMemoryProtectionKey = false
 
+    private var cachedUserActivityTimestamp: Date?
+    private let userActivityTimestampLock = NSLock()
+    private let timestampCacheValidityInterval = 1.0
+
     private init() {
+        log.debug("initializing keychain")
         maybeUpgradeKeychainFormat()
 
         let hasMemoryProtectionKeyDisappeared =
@@ -83,7 +104,6 @@ public class Keychain {
         makeAndStoreMemoryProtectionKey()
         Diag.debug("Keychain data reset")
     }
-
 
     private func makeQuery(service: Service, account: String?) -> [String: AnyObject] {
         var result = [String: AnyObject]()
@@ -112,8 +132,7 @@ public class Keychain {
             return nil
         }
         guard status == noErr else {
-            Diag.error("Keychain error [code: \(Int(status))]")
-            throw KeychainError.generic(code: Int(status))
+            throw KeychainError(status: status)
         }
 
         guard let item = queryResult as? [String: AnyObject],
@@ -138,8 +157,7 @@ public class Keychain {
             return []
         }
         guard status == noErr else {
-            Diag.error("Keychain error [code: \(status))]")
-            throw KeychainError.generic(code: Int(status))
+            throw KeychainError(status: status)
         }
         if let items = queryResult as? [[String: AnyObject]] {
             let result = items.compactMap { $0[kSecAttrAccount as String] as? String }
@@ -150,7 +168,7 @@ public class Keychain {
     }
 
     private func set(service: Service, account: String, data: Data) throws {
-        if let _ = try get(service: service, account: account) { 
+        if let _ = try get(service: service, account: account) {
             let query = makeQuery(service: service, account: account)
             let attrsToUpdate: [String: Any] = [
                 kSecValueData as String: data,
@@ -160,8 +178,7 @@ public class Keychain {
 
             let status = SecItemUpdate(query as CFDictionary, attrsToUpdate as CFDictionary)
             if status != noErr {
-                Diag.error("Keychain error [code: \(Int(status))]")
-                throw KeychainError.generic(code: Int(status))
+                throw KeychainError(status: status)
             }
         } else {
             var newItem = makeQuery(service: service, account: account)
@@ -170,8 +187,7 @@ public class Keychain {
             newItem[kSecValueData as String] = data as AnyObject?
             let status = SecItemAdd(newItem as CFDictionary, nil)
             if status != noErr {
-                Diag.error("Keychain error [code: \(Int(status))]")
-                throw KeychainError.generic(code: Int(status))
+                throw KeychainError(status: status)
             }
         }
     }
@@ -180,8 +196,7 @@ public class Keychain {
         let query = makeQuery(service: service, account: account)
         let status = SecItemDelete(query as CFDictionary)
         if status != noErr && status != errSecItemNotFound {
-            Diag.error("Keychain error [code: \(Int(status))]")
-            throw KeychainError.generic(code: Int(status))
+            throw KeychainError(status: status)
         }
     }
 
@@ -210,12 +225,12 @@ public class Keychain {
 extension Keychain {
     public func setAppPasscode(_ passcode: String) throws {
         let dataHash = ByteArray(utf8String: passcode).sha256.asData
-        try set(service: .general, account: appPasscodeAccount, data: dataHash) 
+        try set(service: .general, account: appPasscodeAccount, data: dataHash)
         Settings.current.notifyAppLockEnabledChanged()
     }
 
     public func isAppPasscodeSet() throws -> Bool {
-        let storedHash = try get(service: .general, account: appPasscodeAccount) 
+        let storedHash = try get(service: .general, account: appPasscodeAccount)
         return storedHash != nil
     }
 
@@ -230,7 +245,7 @@ extension Keychain {
     }
 
     public func removeAppPasscode() throws {
-        try remove(service: .general, account: appPasscodeAccount) 
+        try remove(service: .general, account: appPasscodeAccount)
         Settings.current.notifyAppLockEnabledChanged()
     }
 }
@@ -239,7 +254,7 @@ extension Keychain {
     internal func getDatabaseSettings(
         for descriptor: URLReference.Descriptor
     ) throws -> DatabaseSettings? {
-        if let data = try get(service: .databaseSettings, account: descriptor) { 
+        if let data = try get(service: .databaseSettings, account: descriptor) {
             return DatabaseSettings.deserialize(from: data)
         }
         return nil
@@ -254,7 +269,7 @@ extension Keychain {
     }
 
     internal func removeDatabaseSettings(for descriptor: URLReference.Descriptor) throws {
-        try remove(service: .databaseSettings, account: descriptor) 
+        try remove(service: .databaseSettings, account: descriptor)
     }
 
     internal func updateAllDatabaseSettings(updater: (DatabaseSettings) -> Void) throws {
@@ -383,7 +398,7 @@ extension Keychain {
         do {
             let encoder = JSONEncoder()
             encoder.dateEncodingStrategy = .iso8601
-            encodedHistoryData = try encoder.encode(purchaseHistory) 
+            encodedHistoryData = try encoder.encode(purchaseHistory)
         } catch {
             Diag.error("Failed to encode, aborting [message: \(error.localizedDescription)]")
             throw KeychainError.unexpectedFormat
@@ -517,7 +532,7 @@ internal extension Keychain {
     }
 
     func removeAllNetworkCredentials() throws {
-        try remove(service: .networkCredentials, account: nil) 
+        try remove(service: .networkCredentials, account: nil)
     }
 }
 
@@ -530,12 +545,47 @@ extension Keychain {
         try setTimestamp(timestamp, account: deviceBootTimestamp)
     }
 
-    internal func getUserActivityTimestamp() throws -> Date? {
-        return try getTimestamp(account: userActivityTimestamp)
+    internal func getUserActivityTimestamp() -> Date? {
+        userActivityTimestampLock.withLock {
+            if isUserActivityCacheFresh {
+                return cachedUserActivityTimestamp
+            }
+
+            let storedTimestamp: Date?
+            do {
+                storedTimestamp = try getTimestamp(account: userActivityTimestamp)
+            } catch {
+                return cachedUserActivityTimestamp
+            }
+
+            guard let cachedUserActivityTimestamp,
+                  cachedUserActivityTimestamp > storedTimestamp ?? Date.distantPast
+            else {
+                self.cachedUserActivityTimestamp = storedTimestamp
+                return storedTimestamp
+            }
+            try? setTimestamp(cachedUserActivityTimestamp, account: userActivityTimestamp)
+            return cachedUserActivityTimestamp
+        }
     }
 
-    internal func setUserActivityTimestamp(_ timestamp: Date) throws {
-        try setTimestamp(timestamp, account: userActivityTimestamp)
+    @discardableResult
+    internal func setUserActivityTimestamp(_ timestamp: Date) -> Bool {
+        userActivityTimestampLock.withLock {
+            if isUserActivityCacheFresh {
+                return false
+            }
+            cachedUserActivityTimestamp = timestamp
+            try? setTimestamp(timestamp, account: userActivityTimestamp)
+            return true
+        }
+    }
+
+    private var isUserActivityCacheFresh: Bool {
+        guard let cachedUserActivityTimestamp else {
+            return false
+        }
+        return abs(cachedUserActivityTimestamp.timeIntervalSinceNow) < timestampCacheValidityInterval
     }
 
     private func getTimestamp(account: String) throws -> Date? {
@@ -652,7 +702,7 @@ public extension Keychain {
 
     private func removeBiometricAuthItem() -> Bool {
         do {
-            try remove(service: .general, account: biometricControlAccount) 
+            try remove(service: .general, account: biometricControlAccount)
             return true
         } catch {
             return false
@@ -662,7 +712,7 @@ public extension Keychain {
     private func addBiometricAuthItem() -> Bool {
         var cfError: Unmanaged<CFError>?
         guard let accessControl = SecAccessControlCreateWithFlags(
-            nil, 
+            nil,
             kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
             .biometryCurrentSet,
             &cfError
@@ -702,6 +752,18 @@ public extension Keychain {
 
     func removeRecentAutoFillEntry() throws {
         try remove(service: .recentAutoFillEntry, account: Self.recentAutoFillEntryAccount)
+    }
+}
+
+extension Keychain {
+    public func isDataAvailable() -> Bool {
+        var query = makeQuery(service: .general, account: dataLockedFlag)
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        query[kSecUseAuthenticationContext as String] = context
+        let code = SecItemCopyMatching(query as CFDictionary, nil)
+        return code != errSecInteractionNotAllowed
     }
 }
 

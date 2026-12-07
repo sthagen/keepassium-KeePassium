@@ -48,6 +48,8 @@ final class MainCoordinator: UIResponder, Coordinator {
 
     internal var _isInitialDatabase = true
 
+    internal var _isPreparingAppReset = false
+
     internal var _incomingOTPAuthURL: URL?
 
     #if targetEnvironment(macCatalyst)
@@ -94,13 +96,13 @@ final class MainCoordinator: UIResponder, Coordinator {
     }
 
     func windowSceneCoordinatesDidChange(_ bounds: CGRect) {
-        _appLockWindow?.bounds = bounds
+        _appLockWindow?.frame = bounds
         _appLockWindow?.layoutIfNeeded()
 
-        _appCoverWindow?.bounds = bounds
+        _appCoverWindow?.frame = bounds
         _appCoverWindow?.layoutIfNeeded()
 
-        _biometricsBackgroundWindow?.bounds = bounds
+        _biometricsBackgroundWindow?.frame = bounds
         _biometricsBackgroundWindow?.layoutIfNeeded()
     }
 }
@@ -118,8 +120,7 @@ extension MainCoordinator {
             return
         }
 
-        let dbUnlocker = _showDatabaseUnlocker(databaseRef, context: context)
-        dbUnlocker.setDatabase(databaseRef, andThen: activation)
+        _showDatabaseUnlocker(databaseRef, context: context, andThen: activation)
     }
 
     internal func _showDonationScreen(in viewController: UIViewController) {

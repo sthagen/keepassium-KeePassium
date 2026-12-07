@@ -84,9 +84,11 @@ class ItemRelocationCoordinator: BaseCoordinator {
         let presenter = _router.navigationController
         switch fileRef.location {
         case .external:
-            databasePickerCoordinator?.startExternalDatabasePicker(fileRef, presenter: presenter)
+            databasePickerCoordinator?.startExternalDatabasePicker(
+                initialDirectory: fileRef.url?.deletingLastPathComponent(),
+                presenter: presenter)
         case .remote:
-            databasePickerCoordinator?.startRemoteDatabasePicker(
+            databasePickerCoordinator?.startUnifiedDatabasePicker(
                 mode: .reauth(fileRef),
                 presenter: presenter)
         case .internalBackup, .internalDocuments, .internalInbox:
@@ -111,7 +113,6 @@ extension ItemRelocationCoordinator {
         }
     }
 
-
     private func relocateWithinDatabase(to destinationGroup: Group) {
         assert(sourceDatabase === targetDatabase)
         switch mode {
@@ -121,7 +122,7 @@ extension ItemRelocationCoordinator {
             copyItemsWithinDatabase(to: destinationGroup)
         }
         Diag.info("Saving the database")
-        postSavingPhase = nil 
+        postSavingPhase = nil
         saveDatabase(sourceDatabaseFile)
     }
 
@@ -155,7 +156,6 @@ extension ItemRelocationCoordinator {
         }
     }
 
-
     private func relocateAcrossDatabases(to destinationGroup: Group) {
         assert(sourceDatabase !== targetDatabase)
         switch mode {
@@ -171,7 +171,7 @@ extension ItemRelocationCoordinator {
         case .copy:
             crossDatabaseCopyItems(to: destinationGroup)
             Diag.info("Saving target database")
-            postSavingPhase = nil 
+            postSavingPhase = nil
             saveDatabase(targetDatabaseFile)
         }
     }
@@ -207,7 +207,7 @@ extension ItemRelocationCoordinator {
     private func crossDatabaseCopy(entry: Entry, to destinationGroup: Group) {
         let cloneEntry = entry.clone(makeNewUUID: true)
         destinationGroup.add(entry: cloneEntry)
-        cloneEntry.touch(.modified, updateParents: false) 
+        cloneEntry.touch(.modified, updateParents: false)
 
         guard let sourceDatabase2 = sourceDatabase as? Database2,
               let targetDatabase2 = targetDatabase as? Database2,
@@ -227,7 +227,7 @@ extension ItemRelocationCoordinator {
     private func crossDatabaseCopy(group: Group, to destinationGroup: Group) {
         let cloneGroup = group.deepClone(makeNewUUIDs: true)
         destinationGroup.add(group: cloneGroup)
-        cloneGroup.touch(.modified, updateParents: false) 
+        cloneGroup.touch(.modified, updateParents: false)
 
         guard let sourceDatabase2 = sourceDatabase as? Database2,
               let targetDatabase2 = targetDatabase as? Database2,
@@ -473,13 +473,14 @@ extension ItemRelocationCoordinator: DatabaseUnlockerCoordinatorDelegate {
         for fileRef: URLReference,
         in coordinator: DatabaseUnlockerCoordinator
     ) -> UnreachableFileFallbackStrategy {
-        return .showError 
+        return .showError
     }
 
     func didUnlockDatabase(
         databaseFile: DatabaseFile,
         at fileRef: URLReference,
         warnings: DatabaseLoadingWarnings,
+        isTransitionComplete: Bool,
         in coordinator: DatabaseUnlockerCoordinator
     ) {
         showTargetDatabase(databaseFile, at: fileRef, warnings: warnings)
@@ -508,7 +509,7 @@ extension ItemRelocationCoordinator: DatabaseUnlockerCoordinatorDelegate {
 
         _router.pop(animated: true, completion: { [weak self] in
             guard let self else { return }
-            databasePickerCoordinator.paywalledStartRemoteDatabasePicker(
+            databasePickerCoordinator.paywalledStartUnifiedDatabasePicker(
                 bypassPaywall: true,
                 presenter: _router.navigationController
             )

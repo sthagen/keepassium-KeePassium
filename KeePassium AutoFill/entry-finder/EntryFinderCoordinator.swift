@@ -99,14 +99,9 @@ final class EntryFinderCoordinator: BaseCoordinator {
 
     override func start() {
         super.start()
-        _router.prepareCustomTransition(
-            duration: vcAnimationDuration,
-            type: .fade,
-            timingFunction: .easeOut
-        )
         _router.push(
             _entryFinderVC,
-            animated: false,
+            animated: true,
             replaceTopViewController: true,
             onPop: { [weak self] in
                 guard let self else { return }
@@ -215,7 +210,7 @@ extension EntryFinderCoordinator: EntryFinderVC.Delegate {
                 in: self
             )
         case .credentials, .oneTimeCode, .passkeyAssertion:
-            _withContextURL(of: _searchContext, presenter: viewController) {
+            _withContextURL(of: _searchContext, for: entry) {
                 [weak self, weak entry] contextURL in
                 guard let self, let entry else { return }
                 _notifyEntrySelected(entry, rememberURL: contextURL)
@@ -244,7 +239,7 @@ extension EntryFinderCoordinator: EntryFinderVC.Delegate {
     func didSelectField(_ field: EntryField, in entry: Entry, in viewController: EntryFinderVC) {
         switch _autoFillMode {
         case .text:
-            _withContextURL(of: _searchContext, presenter: viewController) {
+            _withContextURL(of: _searchContext, for: entry) {
                 [weak self, weak entry] contextURL in
                 guard let self, let entry else { return }
                 let value = _getUpdatedFieldValue(field, of: entry)

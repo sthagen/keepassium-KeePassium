@@ -8,19 +8,19 @@
 
 import Foundation
 
-public class Attachment2: Attachment {
-    public var id: Int
+public class Attachment2: BaseAttachment, Attachment {
+    public internal(set) var id: Int
 
-    public convenience override init(name: String, isCompressed: Bool, data: ByteArray) {
-        self.init(id: -1, name: name, isCompressed: isCompressed, data: data)
+    override public var estimatedByteCount: Int {
+        return super.estimatedByteCount + MemoryLayout.size(ofValue: id)
     }
 
-    public init(id: Int, name: String, isCompressed: Bool, data: ByteArray) {
+    public init(id: Int = -1, name: String, isCompressed: Bool, data: ByteArray) {
         self.id = id
         super.init(name: name, isCompressed: isCompressed, data: data)
     }
 
-    override public func clone() -> Attachment {
+    public func clone() -> Attachment {
         return Attachment2(
             id: self.id,
             name: self.name,
@@ -148,7 +148,7 @@ extension Attachment2 {
             self.id = binary.id
             self.name = context.name ?? ""
             self.isCompressed = binary.isCompressed
-            self.data = binary.data
+            self.data = binary.data.clone()
             if name.isEmpty {
                 Diag.error("Missing Entry/Binary/Name, ignoring")
             }

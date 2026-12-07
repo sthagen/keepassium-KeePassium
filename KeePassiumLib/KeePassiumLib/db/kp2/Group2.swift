@@ -12,8 +12,8 @@ public class Group2: Group {
     public var isExpanded: Bool
     public var customIconUUID: UUID
     public var defaultAutoTypeSequence: String
-    public var isAutoTypeEnabled: Bool? 
-    public var isSearchingEnabled: Bool? 
+    public var isAutoTypeEnabled: Bool?
+    public var isSearchingEnabled: Bool?
     public var lastTopVisibleEntryUUID: UUID
     public var usageCount: UInt32
     public var locationChangedTime: Date
@@ -55,6 +55,21 @@ public class Group2: Group {
         previousParentGroupUUID.erase()
         tags.erase()
         customData.erase()
+    }
+
+    override public var estimatedByteCount: Int {
+        var size = super.estimatedByteCount
+        size += MemoryLayout.size(ofValue: isExpanded )
+        if customIconUUID != .ZERO { size += MemoryLayout<UUID>.size }
+        size += defaultAutoTypeSequence.utf8.count
+        if isSearchingEnabled != nil { size += MemoryLayout<Bool>.size }
+        if isAutoTypeEnabled != nil { size += MemoryLayout<Bool>.size }
+        size += MemoryLayout<UUID>.size
+        size += MemoryLayout.size(ofValue: usageCount)
+        size += MemoryLayout.size(ofValue: locationChangedTime)
+        if previousParentGroupUUID != .ZERO { size += MemoryLayout<UUID>.size }
+        size += customData.estimatedByteCount
+        return size
     }
 
     override public func clone(makeNewUUID: Bool) -> Group {
@@ -228,7 +243,7 @@ extension Group2 {
                     streamCipher: streamCipher,
                     timeParser: timeParser,
                     warnings: warnings
-                ) 
+                )
                 self.add(group: subGroup)
                 Diag.verbose("Subgroup loaded OK")
             case Xml2.entry:
@@ -239,7 +254,7 @@ extension Group2 {
                     streamCipher: streamCipher,
                     timeParser: timeParser,
                     warnings: warnings
-                ) 
+                )
                 self.add(entry: entry)
                 Diag.verbose("Entry loaded OK")
             default:
@@ -409,7 +424,7 @@ extension Group2 {
                 formatVersion: formatVersion,
                 streamCipher: streamCipher,
                 timeFormatter: timeFormatter
-            ) 
+            )
             xmlGroup.addChild(entryXML)
         }
 

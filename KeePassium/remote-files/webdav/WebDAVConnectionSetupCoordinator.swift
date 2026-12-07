@@ -26,13 +26,13 @@ protocol WebDAVConnectionSetupCoordinatorDelegate: AnyObject {
 final class WebDAVConnectionSetupCoordinator: BaseCoordinator, RemoteConnectionSetupAlertPresenting {
     weak var delegate: WebDAVConnectionSetupCoordinatorDelegate?
 
-    private var mode: RemoteConnectionSetupMode
+    private var mode: FileConnectionSetupMode
     private let provider: WebDAVProvider
     private let setupVC: WebDAVConnectionSetupVC
     private var credential: NetworkCredential?
 
     init(
-        mode: RemoteConnectionSetupMode,
+        mode: FileConnectionSetupMode,
         connectionType: RemoteConnectionType,
         router: NavigationRouter
     ) {
@@ -50,13 +50,33 @@ final class WebDAVConnectionSetupCoordinator: BaseCoordinator, RemoteConnectionS
             }
             let serverURL = WebDAVFileURL.getNakedURL(from: prefixedURL)
             let credential = CredentialManager.shared.get(for: prefixedURL)
-            config = WebDAVConnectionSetupConfig(
-                provider: provider,
-                serverURL: serverURL,
-                username: credential?.username,
-                password: credential?.password,
-                allowUntrusted: credential?.allowUntrustedCertificate ?? false
-            )
+            switch credential?.kind {
+            case let .usernamePassword(username, password, allowUntrusted):
+                config = WebDAVConnectionSetupConfig(
+                    provider: provider,
+                    serverURL: serverURL,
+                    username: username,
+                    password: password,
+                    allowUntrusted: allowUntrusted)
+            case .anonymous(let allowUntrusted):
+                config = WebDAVConnectionSetupConfig(
+                    provider: provider,
+                    serverURL: serverURL,
+                    username: nil,
+                    password: nil,
+                    allowUntrusted: allowUntrusted)
+            case .oauthToken,
+                 .s3:
+                assertionFailure("Unexpected credential kind")
+                fallthrough
+            case .none:
+                config = WebDAVConnectionSetupConfig(
+                    provider: provider,
+                    serverURL: serverURL,
+                    username: nil,
+                    password: nil,
+                    allowUntrusted: false)
+            }
         }
         self.setupVC = WebDAVConnectionSetupVC.make(config: config)
 

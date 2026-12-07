@@ -7,20 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		75060C592B8CEADF006C7B50 /* MacUtils.bundle in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 75060C552B8CEA84006C7B50 /* MacUtils.bundle */; platformFilter = maccatalyst; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		75060C5C2B8CEB33006C7B50 /* MacUtils.bundle in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 75060C552B8CEA84006C7B50 /* MacUtils.bundle */; platformFilter = maccatalyst; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		75060C5F2B8CEB3E006C7B50 /* MacUtils.bundle in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 75060C552B8CEA84006C7B50 /* MacUtils.bundle */; platformFilter = maccatalyst; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		75060C592B8CEADF006C7B50 /* MacUtils.bundle in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 75060C552B8CEA84006C7B50 /* MacUtils.bundle */; platformFilter = maccatalyst; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		75060C5C2B8CEB33006C7B50 /* MacUtils.bundle in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 75060C552B8CEA84006C7B50 /* MacUtils.bundle */; platformFilter = maccatalyst; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		75060C5F2B8CEB3E006C7B50 /* MacUtils.bundle in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 75060C552B8CEA84006C7B50 /* MacUtils.bundle */; platformFilter = maccatalyst; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		750CFBC821BA9ACD00E62B09 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7550D231215D758800360E0C /* AuthenticationServices.framework */; };
-		750CFBD321BA9ACD00E62B09 /* KeePassium AutoFill.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 750CFBC721BA9ACD00E62B09 /* KeePassium AutoFill.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		750CFBD321BA9ACD00E62B09 /* KeePassium AutoFill.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 750CFBC721BA9ACD00E62B09 /* KeePassium AutoFill.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		750CFBD721BA9B6200E62B09 /* KeePassiumLib.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 75FEC2222175292C0034334B /* KeePassiumLib.framework */; };
 		751146E6233F9E2900443BCD /* KeePassiumLib.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 751146E5233F9E2900443BCD /* KeePassiumLib.framework */; };
-		7521EAD82E8D55B700016FB8 /* WhatsNewKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7521EAD72E8D55B700016FB8 /* WhatsNewKit */; };
-		7521EADA2E8D55BE00016FB8 /* WhatsNewKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7521EAD92E8D55BE00016FB8 /* WhatsNewKit */; };
 		754A34CA2EB0F89C0050FBC4 /* IntuneMAMSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 754A34C92EB0F89C0050FBC4 /* IntuneMAMSwift */; };
 		7550D242215D792000360E0C /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7550D231215D758800360E0C /* AuthenticationServices.framework */; };
 		756D946D2BA2F27D0084BDF5 /* YubiKit in Frameworks */ = {isa = PBXBuildFile; productRef = 756D946C2BA2F27D0084BDF5 /* YubiKit */; settings = {ATTRIBUTES = (Weak, ); }; };
 		756D946F2BA2F29F0084BDF5 /* YubiKit in Frameworks */ = {isa = PBXBuildFile; productRef = 756D946E2BA2F29F0084BDF5 /* YubiKit */; };
 		757687DE21940CEB00305F97 /* KeePassiumLib.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 75FEC2222175292C0034334B /* KeePassiumLib.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		75966332303758B900393938 /* KPM Pro AutoFill Confirmation.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 75966330303757C200393938 /* KPM Pro AutoFill Confirmation.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		7598963F2341590300DF39AA /* KeePassiumLib.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 75FEC2222175292C0034334B /* KeePassiumLib.framework */; };
 		759896402341590300DF39AA /* KeePassiumLib.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 75FEC2222175292C0034334B /* KeePassiumLib.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		75A26778228F4E820097C693 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 75A26777228F4E820097C693 /* StoreKit.framework */; };
@@ -48,14 +47,14 @@
 		75D2191629C2215600D6F327 /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 75D2190029C2207D00D6F327 /* libsqlite3.tbd */; };
 		75D2192F29C4C24800D6F327 /* MSAL in Frameworks */ = {isa = PBXBuildFile; productRef = 75D2192E29C4C24800D6F327 /* MSAL */; };
 		75D7DFAA233E5E310029AD87 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7550D231215D758800360E0C /* AuthenticationServices.framework */; };
-		75D7DFC7233E5E8C0029AD87 /* KeePassium Pro AutoFill.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 75D7DFBE233E5E310029AD87 /* KeePassium Pro AutoFill.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		75D7DFC7233E5E8C0029AD87 /* KeePassium Pro AutoFill.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 75D7DFBE233E5E310029AD87 /* KeePassium Pro AutoFill.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		75FEC2232175292C0034334B /* KeePassiumLib.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 75FEC2222175292C0034334B /* KeePassiumLib.framework */; };
+		F3256CC52EAE1EB90042DF93 /* KPM AutoFill Confirmation.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F3256CAD2EAE1EB90042DF93 /* KPM AutoFill Confirmation.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F331EF282A8509860084473D /* Zxcvbn in Frameworks */ = {isa = PBXBuildFile; productRef = F331EF272A8509860084473D /* Zxcvbn */; };
 		F331EF2A2A8509A10084473D /* Zxcvbn in Frameworks */ = {isa = PBXBuildFile; productRef = F331EF292A8509A10084473D /* Zxcvbn */; };
 		F331EF2C2A8509AC0084473D /* Zxcvbn in Frameworks */ = {isa = PBXBuildFile; productRef = F331EF2B2A8509AC0084473D /* Zxcvbn */; };
 		F331EF2E2A8509B30084473D /* Zxcvbn in Frameworks */ = {isa = PBXBuildFile; productRef = F331EF2D2A8509B30084473D /* Zxcvbn */; };
 		F331EF302A8509BA0084473D /* Zxcvbn in Frameworks */ = {isa = PBXBuildFile; productRef = F331EF2F2A8509BA0084473D /* Zxcvbn */; };
-		F33344362E844F90002EE262 /* WhatsNewKit in Frameworks */ = {isa = PBXBuildFile; productRef = F33344352E844F90002EE262 /* WhatsNewKit */; };
 		F37CAA492A88F7E30000EF64 /* YubiKit in Frameworks */ = {isa = PBXBuildFile; productRef = F37CAA482A88F7E30000EF64 /* YubiKit */; };
 		F37CAA4B2A88F7E30000EF64 /* Zxcvbn in Frameworks */ = {isa = PBXBuildFile; productRef = F37CAA4A2A88F7E30000EF64 /* Zxcvbn */; };
 /* End PBXBuildFile section */
@@ -96,6 +95,20 @@
 			remoteGlobalIDString = 75D7DF7A233E5E310029AD87;
 			remoteInfo = "KeePassiumPro AutoFill";
 		};
+		75966333303758B900393938 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 754BF0732082A6BD00E3A292 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 75966329303757C200393938;
+			remoteInfo = "AutoFill Confirmation Pro";
+		};
+		F3256CC32EAE1EB90042DF93 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 754BF0732082A6BD00E3A292 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F3256CAC2EAE1EB90042DF93;
+			remoteInfo = "KeePassium Safari Extension iOS";
+		};
 		F37CAA3D2A88F7330000EF64 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 754BF0732082A6BD00E3A292 /* Project object */;
@@ -106,16 +119,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		7550D241215D758800360E0C /* Embed App Extensions */ = {
+		7550D241215D758800360E0C /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				75060C592B8CEADF006C7B50 /* MacUtils.bundle in Embed App Extensions */,
-				750CFBD321BA9ACD00E62B09 /* KeePassium AutoFill.appex in Embed App Extensions */,
+				75060C592B8CEADF006C7B50 /* MacUtils.bundle in Embed Foundation Extensions */,
+				750CFBD321BA9ACD00E62B09 /* KeePassium AutoFill.appex in Embed Foundation Extensions */,
+				F3256CC52EAE1EB90042DF93 /* KPM AutoFill Confirmation.appex in Embed Foundation Extensions */,
 			);
-			name = "Embed App Extensions";
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		757687DC21940CE800305F97 /* Embed Frameworks */ = {
@@ -140,27 +154,28 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		75B38C79233E5B7C006BDEFC /* Embed App Extensions */ = {
+		75B38C79233E5B7C006BDEFC /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				75060C5C2B8CEB33006C7B50 /* MacUtils.bundle in Embed App Extensions */,
-				75D7DFC7233E5E8C0029AD87 /* KeePassium Pro AutoFill.appex in Embed App Extensions */,
+				75060C5C2B8CEB33006C7B50 /* MacUtils.bundle in Embed Foundation Extensions */,
+				75966332303758B900393938 /* KPM Pro AutoFill Confirmation.appex in Embed Foundation Extensions */,
+				75D7DFC7233E5E8C0029AD87 /* KeePassium Pro AutoFill.appex in Embed Foundation Extensions */,
 			);
-			name = "Embed App Extensions";
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		75D076D028B639D200F02E39 /* Embed App Extensions */ = {
+		75D076D028B639D200F02E39 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				75060C5F2B8CEB3E006C7B50 /* MacUtils.bundle in Embed App Extensions */,
+				75060C5F2B8CEB3E006C7B50 /* MacUtils.bundle in Embed Foundation Extensions */,
 			);
-			name = "Embed App Extensions";
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		75D076D228B639D200F02E39 /* Embed Frameworks */ = {
@@ -184,6 +199,7 @@
 		754BF07B2082A6BD00E3A292 /* KeePassium.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KeePassium.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		754D7C1E238C384A005652E1 /* KeePassium-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "KeePassium-Bridging-Header.h"; sourceTree = "<group>"; };
 		7550D231215D758800360E0C /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AuthenticationServices.framework; path = System/Library/Frameworks/AuthenticationServices.framework; sourceTree = SDKROOT; };
+		75966330303757C200393938 /* KPM Pro AutoFill Confirmation.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "KPM Pro AutoFill Confirmation.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		75A26777228F4E820097C693 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		75A5452328B64F6C00B942FE /* IntuneMAMSwift.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = IntuneMAMSwift.xcframework; path = "../ms-intune-app-sdk-ios/IntuneMAMSwift.xcframework"; sourceTree = "<group>"; };
 		75A5452628B64F9000B942FE /* IntuneMAMSwiftStub.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = IntuneMAMSwiftStub.xcframework; path = "../ms-intune-app-sdk-ios/IntuneMAMSwiftStub.xcframework"; sourceTree = "<group>"; };
@@ -203,6 +219,7 @@
 		75D2190E29C2210000D6F327 /* LocalAuthentication.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = LocalAuthentication.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk/System/Library/Frameworks/LocalAuthentication.framework; sourceTree = DEVELOPER_DIR; };
 		75D7DFBE233E5E310029AD87 /* KeePassium Pro AutoFill.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "KeePassium Pro AutoFill.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		75FEC2222175292C0034334B /* KeePassiumLib.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = KeePassiumLib.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		F3256CAD2EAE1EB90042DF93 /* KPM AutoFill Confirmation.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "KPM AutoFill Confirmation.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F37CAA392A88F7330000EF64 /* KeePassiumTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KeePassiumTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -222,9 +239,7 @@
 		753F5DCF2E285A6700F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				/Localized/database/unlocker/DatabaseUnlockerVC.storyboard,
 				"/Localized/general/file-info/FileInfoVC.storyboard",
-				/Localized/general/PasscodeInputVC.storyboard,
 				"app-icon-emm.icon",
 				"app-icon-pro.icon",
 				"app-icon.icon",
@@ -244,6 +259,13 @@
 				"database/database-picker/DatabasePickerCoordinator+select.swift",
 				"database/database-picker/DatabasePickerCoordinator+toolbars.swift",
 				"database/database-picker/DatabasePickerMode.swift",
+				"database/database-unlocker/DatabaseUnlockerActivationType.swift",
+				"database/database-unlocker/DatabaseUnlockerCoordinator.swift",
+				"database/database-unlocker/DatabaseUnlockerVC.swift",
+				"database/database-unlocker/DatabaseUnlockerVC+actions.swift",
+				"database/database-unlocker/DatabaseUnlockerVC+dataSource.swift",
+				"database/database-unlocker/DatabaseUnlockerVC+setup.swift",
+				"database/database-unlocker/LString+dbUnlocker.swift",
 				database/DatabaseLoadingWarningsVC.swift,
 				database/DatabaseSaving.swift,
 				"database/entry-viewer/ItemCategory.swift",
@@ -264,10 +286,14 @@
 				database/settings/DatabaseSettingsCoordinator.swift,
 				database/settings/DatabaseSettingsDataProtectionVC.swift,
 				database/settings/DatabaseSettingsVC.swift,
-				database/unlocker/DatabaseUnlockerActivationType.swift,
-				database/unlocker/DatabaseUnlockerCoordinator.swift,
-				database/unlocker/DatabaseUnlockerVC.swift,
 				"database/util/AttachmentMaking+dragItem.swift",
+				"database/util/database-key/AdvancedOptionsCell.swift",
+				"database/util/database-key/DatabaseInfoCell.swift",
+				"database/util/database-key/DatabaseKeyInputCollectionView.swift",
+				"database/util/database-key/DatabaseKeyInputVC.swift",
+				"database/util/database-key/DatabaseKeyInputVC+progress.swift",
+				"database/util/database-key/ProgressCell.swift",
+				"database/util/database-key/ProgressPresentationMode.swift",
 				"database/util/Entry+extensions.swift",
 				database/util/UserNameHelper.swift,
 				general/diagnostics/DiagnosticsViewerCoordinator.swift,
@@ -295,20 +321,24 @@
 				"general/password-quality/PasswordQualityIndicatorView.swift",
 				general/PlaceholderVC.swift,
 				"premium/PremiumFeature+extension.swift",
-				"premium/SKProduct+extension.swift",
 				PrivacyInfo.xcprivacy,
 				"remote-files/connection-type-picker/ConnectionTypePickerVC.swift",
 				"remote-files/connection-type-picker/ConnectionTypePickerVC+cells.swift",
 				"remote-files/connection-type-picker/ConnectionTypePickerVC+content.swift",
 				"remote-files/connection-type-picker/RemoteConnectionType+Service.swift",
 				"remote-files/dropbox/DropboxConnectionSetupCoordinator.swift",
+				"remote-files/FileConnectionSetupMode.swift",
 				"remote-files/googledrive/GoogleDriveConnectionSetupCoordinator.swift",
 				"remote-files/onedrive/OneDriveConnectionSetupCoordinator.swift",
 				"remote-files/RemoteConnectionSetupAlertPresenting.swift",
-				"remote-files/RemoteConnectionSetupMode.swift",
 				"remote-files/RemoteDataSourceSetupCoordinator.swift",
-				"remote-files/RemoteFilePickerCoordinator.swift",
 				"remote-files/RemoteFolderViewerVC.swift",
+				"remote-files/s3/LString+s3.swift",
+				"remote-files/s3/S3ConnectionProfile.swift",
+				"remote-files/s3/S3ConnectionSetupCoordinator.swift",
+				"remote-files/s3/S3ConnectionSetupVC.swift",
+				"remote-files/s3/S3Provider.swift",
+				"remote-files/UnifiedFilePickerCoordinator.swift",
 				"remote-files/webdav/WebDAVConnectionConfiguration.swift",
 				"remote-files/webdav/WebDAVConnectionSetupCoordinator.swift",
 				"remote-files/webdav/WebDAVConnectionSetupVC.swift",
@@ -351,6 +381,7 @@
 				util/SupportEmailComposer.swift,
 				"util/TextInput+editMenu.swift",
 				"util/UIAlertController+extensions.swift",
+				"util/UICollectionViewListCell+extensions.swift",
 				"util/UIColor+namedColors.swift",
 				"util/UIContextualAction+extensions.swift",
 				"util/UIFont+extensions.swift",
@@ -366,16 +397,27 @@
 				util/URLOpener.swift,
 				"util/URLReference+extensions.swift",
 				util/Watchdog.swift,
+				"utils/view-controller/BaseListViewController.swift",
+				"utils/view-controller/BasicCell.swift",
+				"utils/view-controller/ButtonCell.swift",
+				"utils/view-controller/ErrorMessageCell.swift",
+				"utils/view-controller/InteractiveCell.swift",
+				"utils/view-controller/ListItem.swift",
+				"utils/view-controller/ListItemConfig.swift",
+				"utils/view-controller/ListSection.swift",
+				"utils/view-controller/PickerCell.swift",
+				"utils/view-controller/ProtectedTextFieldCollectionCell.swift",
+				"utils/view-controller/TextFieldCollectionCell.swift",
+				"utils/view-controller/ToggleCell.swift",
 				views/AccessibleStepper.swift,
 				"views/Announcement+standard.swift",
 				views/AnnouncementCell.swift,
 				views/AnnouncementCollectionCell.swift,
 				views/AnnouncementView.swift,
-				views/ButtonCell.swift,
+				views/ButtonTableCell.swift,
 				views/DatabaseItemTitleView.swift,
 				views/DismissableNavigationController.swift,
 				views/DismissablePopover.swift,
-				views/ErrorMessageView.swift,
 				views/GradientSeparatorView.swift,
 				views/KeyFileTextField.swift,
 				views/MultilineButton.swift,
@@ -386,7 +428,6 @@
 				views/PremiumBadgeAccessory.swift,
 				views/ProgressOverlay.swift,
 				views/ProtectedTextField.swift,
-				views/RightDetailCell.swift,
 				views/SelectableCollectionViewListCell.swift,
 				views/SpinnerLabel.swift,
 				views/SubtitleCell.swift,
@@ -397,7 +438,6 @@
 				"views/UITableViewCell+extension.swift",
 				"views/UIView+extension.swift",
 				views/ValidatingTextField.swift,
-				views/WatchdogAwareWindow.swift,
 			);
 			target = 750CFBC621BA9ACD00E62B09 /* KeePassium AutoFill */;
 		};
@@ -416,9 +456,7 @@
 		753F5DD12E285A6700F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				/Localized/database/unlocker/DatabaseUnlockerVC.storyboard,
 				"/Localized/general/file-info/FileInfoVC.storyboard",
-				/Localized/general/PasscodeInputVC.storyboard,
 				"app-icon-emm.icon",
 				"app-icon-pro.icon",
 				"app-icon.icon",
@@ -438,6 +476,13 @@
 				"database/database-picker/DatabasePickerCoordinator+select.swift",
 				"database/database-picker/DatabasePickerCoordinator+toolbars.swift",
 				"database/database-picker/DatabasePickerMode.swift",
+				"database/database-unlocker/DatabaseUnlockerActivationType.swift",
+				"database/database-unlocker/DatabaseUnlockerCoordinator.swift",
+				"database/database-unlocker/DatabaseUnlockerVC.swift",
+				"database/database-unlocker/DatabaseUnlockerVC+actions.swift",
+				"database/database-unlocker/DatabaseUnlockerVC+dataSource.swift",
+				"database/database-unlocker/DatabaseUnlockerVC+setup.swift",
+				"database/database-unlocker/LString+dbUnlocker.swift",
 				database/DatabaseLoadingWarningsVC.swift,
 				database/DatabaseSaving.swift,
 				"database/entry-viewer/ItemCategory.swift",
@@ -458,10 +503,14 @@
 				database/settings/DatabaseSettingsCoordinator.swift,
 				database/settings/DatabaseSettingsDataProtectionVC.swift,
 				database/settings/DatabaseSettingsVC.swift,
-				database/unlocker/DatabaseUnlockerActivationType.swift,
-				database/unlocker/DatabaseUnlockerCoordinator.swift,
-				database/unlocker/DatabaseUnlockerVC.swift,
 				"database/util/AttachmentMaking+dragItem.swift",
+				"database/util/database-key/AdvancedOptionsCell.swift",
+				"database/util/database-key/DatabaseInfoCell.swift",
+				"database/util/database-key/DatabaseKeyInputCollectionView.swift",
+				"database/util/database-key/DatabaseKeyInputVC.swift",
+				"database/util/database-key/DatabaseKeyInputVC+progress.swift",
+				"database/util/database-key/ProgressCell.swift",
+				"database/util/database-key/ProgressPresentationMode.swift",
 				"database/util/Entry+extensions.swift",
 				database/util/UserNameHelper.swift,
 				general/diagnostics/DiagnosticsViewerCoordinator.swift,
@@ -489,20 +538,24 @@
 				"general/password-quality/PasswordQualityIndicatorView.swift",
 				general/PlaceholderVC.swift,
 				"premium/PremiumFeature+extension.swift",
-				"premium/SKProduct+extension.swift",
 				PrivacyInfo.xcprivacy,
 				"remote-files/connection-type-picker/ConnectionTypePickerVC.swift",
 				"remote-files/connection-type-picker/ConnectionTypePickerVC+cells.swift",
 				"remote-files/connection-type-picker/ConnectionTypePickerVC+content.swift",
 				"remote-files/connection-type-picker/RemoteConnectionType+Service.swift",
 				"remote-files/dropbox/DropboxConnectionSetupCoordinator.swift",
+				"remote-files/FileConnectionSetupMode.swift",
 				"remote-files/googledrive/GoogleDriveConnectionSetupCoordinator.swift",
 				"remote-files/onedrive/OneDriveConnectionSetupCoordinator.swift",
 				"remote-files/RemoteConnectionSetupAlertPresenting.swift",
-				"remote-files/RemoteConnectionSetupMode.swift",
 				"remote-files/RemoteDataSourceSetupCoordinator.swift",
-				"remote-files/RemoteFilePickerCoordinator.swift",
 				"remote-files/RemoteFolderViewerVC.swift",
+				"remote-files/s3/LString+s3.swift",
+				"remote-files/s3/S3ConnectionProfile.swift",
+				"remote-files/s3/S3ConnectionSetupCoordinator.swift",
+				"remote-files/s3/S3ConnectionSetupVC.swift",
+				"remote-files/s3/S3Provider.swift",
+				"remote-files/UnifiedFilePickerCoordinator.swift",
 				"remote-files/webdav/WebDAVConnectionConfiguration.swift",
 				"remote-files/webdav/WebDAVConnectionSetupCoordinator.swift",
 				"remote-files/webdav/WebDAVConnectionSetupVC.swift",
@@ -545,6 +598,7 @@
 				util/SupportEmailComposer.swift,
 				"util/TextInput+editMenu.swift",
 				"util/UIAlertController+extensions.swift",
+				"util/UICollectionViewListCell+extensions.swift",
 				"util/UIColor+namedColors.swift",
 				"util/UIContextualAction+extensions.swift",
 				"util/UIFont+extensions.swift",
@@ -560,16 +614,27 @@
 				util/URLOpener.swift,
 				"util/URLReference+extensions.swift",
 				util/Watchdog.swift,
+				"utils/view-controller/BaseListViewController.swift",
+				"utils/view-controller/BasicCell.swift",
+				"utils/view-controller/ButtonCell.swift",
+				"utils/view-controller/ErrorMessageCell.swift",
+				"utils/view-controller/InteractiveCell.swift",
+				"utils/view-controller/ListItem.swift",
+				"utils/view-controller/ListItemConfig.swift",
+				"utils/view-controller/ListSection.swift",
+				"utils/view-controller/PickerCell.swift",
+				"utils/view-controller/ProtectedTextFieldCollectionCell.swift",
+				"utils/view-controller/TextFieldCollectionCell.swift",
+				"utils/view-controller/ToggleCell.swift",
 				views/AccessibleStepper.swift,
 				"views/Announcement+standard.swift",
 				views/AnnouncementCell.swift,
 				views/AnnouncementCollectionCell.swift,
 				views/AnnouncementView.swift,
-				views/ButtonCell.swift,
+				views/ButtonTableCell.swift,
 				views/DatabaseItemTitleView.swift,
 				views/DismissableNavigationController.swift,
 				views/DismissablePopover.swift,
-				views/ErrorMessageView.swift,
 				views/GradientSeparatorView.swift,
 				views/KeyFileTextField.swift,
 				views/MultilineButton.swift,
@@ -580,7 +645,6 @@
 				views/PremiumBadgeAccessory.swift,
 				views/ProgressOverlay.swift,
 				views/ProtectedTextField.swift,
-				views/RightDetailCell.swift,
 				views/SelectableCollectionViewListCell.swift,
 				views/SpinnerLabel.swift,
 				views/SubtitleCell.swift,
@@ -591,7 +655,6 @@
 				"views/UITableViewCell+extension.swift",
 				"views/UIView+extension.swift",
 				views/ValidatingTextField.swift,
-				views/WatchdogAwareWindow.swift,
 			);
 			target = 75D7DF7A233E5E310029AD87 /* KeePassium Pro AutoFill */;
 		};
@@ -647,12 +710,71 @@
 			);
 			target = 75D075AB28B639D200F02E39 /* KeePassium Org */;
 		};
+		759572662FFE9C9000D2EBA9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				Resources/_locales,
+				Resources/content.js,
+				Resources/images,
+				Resources/manifest.json,
+				SafariWebExtensionHandler.swift,
+			);
+			target = 754BF07A2082A6BD00E3A292 /* KeePassium */;
+		};
+		759572672FFE9C9000D2EBA9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				Resources/_locales,
+				Resources/content.js,
+				Resources/images,
+				Resources/manifest.json,
+				SafariWebExtensionHandler.swift,
+			);
+			target = 75B38BEF233E5B7C006BDEFC /* KeePassium Pro */;
+		};
+		759572682FFE9C9000D2EBA9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				Resources/_locales,
+				Resources/content.js,
+				Resources/images,
+				Resources/manifest.json,
+				SafariWebExtensionHandler.swift,
+			);
+			target = 75D075AB28B639D200F02E39 /* KeePassium Org */;
+		};
+		759572692FFE9C9000D2EBA9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/_locales,
+				Resources/content.js,
+				Resources/images,
+				Resources/manifest.json,
+				SafariWebExtensionHandler.swift,
+			);
+			target = F3256CAC2EAE1EB90042DF93 /* KPM AutoFill Confirmation */;
+		};
+		7596633630375FAF00393938 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/_locales,
+				Resources/content.js,
+				Resources/images,
+				Resources/manifest.json,
+				SafariWebExtensionHandler.swift,
+			);
+			target = 75966329303757C200393938 /* KPM Pro AutoFill Confirmation */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		753F586F2E285A6700F4C290 /* KeePassium */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (753F5DCE2E285A6700F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 753F5DCF2E285A6700F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 753F5DD02E285A6700F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 753F5DD12E285A6700F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 753F5DD22E285A6700F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 753F5DD32E285A6700F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = KeePassium; sourceTree = "<group>"; };
 		753F5EB42E285A7200F4C290 /* KeePassium AutoFill */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (753F5EE82E285A7200F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 753F5EE92E285A7200F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 753F5EEA2E285A7200F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 753F5EEB2E285A7200F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 753F5EEC2E285A7200F4C290 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "KeePassium AutoFill"; sourceTree = "<group>"; };
 		753F5F022E285B1A00F4C290 /* KeePassiumTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = KeePassiumTests; sourceTree = "<group>"; };
+		7595724B2FFE9C8F00D2EBA9 /* KeePassium AutoFill Confirmation */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (759572662FFE9C9000D2EBA9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 759572672FFE9C9000D2EBA9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 759572682FFE9C9000D2EBA9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 759572692FFE9C9000D2EBA9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 7596633630375FAF00393938 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (Resources/_locales, Resources/images, ); path = "KeePassium AutoFill Confirmation"; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -679,7 +801,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				75FEC2232175292C0034334B /* KeePassiumLib.framework in Frameworks */,
-				F33344362E844F90002EE262 /* WhatsNewKit in Frameworks */,
 				75CD363F21521FAF0018AF46 /* LocalAuthentication.framework in Frameworks */,
 				7550D242215D792000360E0C /* AuthenticationServices.framework in Frameworks */,
 				75A26778228F4E820097C693 /* StoreKit.framework in Frameworks */,
@@ -688,12 +809,18 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7596632B303757C200393938 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		75B38C4B233E5B7C006BDEFC /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				7598963F2341590300DF39AA /* KeePassiumLib.framework in Frameworks */,
-				7521EAD82E8D55B700016FB8 /* WhatsNewKit in Frameworks */,
 				75B38C4E233E5B7C006BDEFC /* LocalAuthentication.framework in Frameworks */,
 				75B38C4D233E5B7C006BDEFC /* AuthenticationServices.framework in Frameworks */,
 				75B38C4F233E5B7C006BDEFC /* StoreKit.framework in Frameworks */,
@@ -716,7 +843,6 @@
 				F331EF302A8509BA0084473D /* Zxcvbn in Frameworks */,
 				75D218F829C21FCB00D6F327 /* MessageUI.framework in Frameworks */,
 				75D218FC29C2205700D6F327 /* CoreServices.framework in Frameworks */,
-				7521EADA2E8D55BE00016FB8 /* WhatsNewKit in Frameworks */,
 				75D2191629C2215600D6F327 /* libsqlite3.tbd in Frameworks */,
 				75D0766E28B639D200F02E39 /* AuthenticationServices.framework in Frameworks */,
 				75D2192F29C4C24800D6F327 /* MSAL in Frameworks */,
@@ -736,6 +862,13 @@
 				751146E6233F9E2900443BCD /* KeePassiumLib.framework in Frameworks */,
 				75D7DFAA233E5E310029AD87 /* AuthenticationServices.framework in Frameworks */,
 				F331EF2E2A8509B30084473D /* Zxcvbn in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3256CAA2EAE1EB90042DF93 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -783,6 +916,7 @@
 				754D7C1E238C384A005652E1 /* KeePassium-Bridging-Header.h */,
 				753F586F2E285A6700F4C290 /* KeePassium */,
 				753F5EB42E285A7200F4C290 /* KeePassium AutoFill */,
+				7595724B2FFE9C8F00D2EBA9 /* KeePassium AutoFill Confirmation */,
 				753F5F022E285B1A00F4C290 /* KeePassiumTests */,
 				754BF07C2082A6BD00E3A292 /* Products */,
 				16DE7C3A873A37E1B4636309 /* Frameworks */,
@@ -801,6 +935,8 @@
 				75D076D828B639D200F02E39 /* KeePassium Org.app */,
 				F37CAA392A88F7330000EF64 /* KeePassiumTests.xctest */,
 				75060C552B8CEA84006C7B50 /* MacUtils.bundle */,
+				F3256CAD2EAE1EB90042DF93 /* KPM AutoFill Confirmation.appex */,
+				75966330303757C200393938 /* KPM Pro AutoFill Confirmation.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -858,26 +994,46 @@
 				754BF0782082A6BD00E3A292 /* Frameworks */,
 				754BF0792082A6BD00E3A292 /* Resources */,
 				757687DC21940CE800305F97 /* Embed Frameworks */,
-				7550D241215D758800360E0C /* Embed App Extensions */,
+				7550D241215D758800360E0C /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				750CFBD221BA9ACD00E62B09 /* PBXTargetDependency */,
 				75060C5B2B8CEADF006C7B50 /* PBXTargetDependency */,
+				F3256CC42EAE1EB90042DF93 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				753F586F2E285A6700F4C290 /* KeePassium */,
+				7595724B2FFE9C8F00D2EBA9 /* KeePassium AutoFill Confirmation */,
 			);
 			name = KeePassium;
 			packageProductDependencies = (
 				75D1C58527B415480079E97E /* YubiKit */,
 				F331EF272A8509860084473D /* Zxcvbn */,
-				F33344352E844F90002EE262 /* WhatsNewKit */,
 			);
 			productName = KeePassium;
 			productReference = 754BF07B2082A6BD00E3A292 /* KeePassium.app */;
 			productType = "com.apple.product-type.application";
+		};
+		75966329303757C200393938 /* KPM Pro AutoFill Confirmation */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7596632D303757C200393938 /* Build configuration list for PBXNativeTarget "KPM Pro AutoFill Confirmation" */;
+			buildPhases = (
+				7596632A303757C200393938 /* Sources */,
+				7596632B303757C200393938 /* Frameworks */,
+				7596632C303757C200393938 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "KPM Pro AutoFill Confirmation";
+			packageProductDependencies = (
+			);
+			productName = "KeePassium Safari Extension iOS";
+			productReference = 75966330303757C200393938 /* KPM Pro AutoFill Confirmation.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		75B38BEF233E5B7C006BDEFC /* KeePassium Pro */ = {
 			isa = PBXNativeTarget;
@@ -886,7 +1042,7 @@
 				75B38BF2233E5B7C006BDEFC /* Sources */,
 				75B38C4B233E5B7C006BDEFC /* Frameworks */,
 				75B38C50233E5B7C006BDEFC /* Resources */,
-				75B38C79233E5B7C006BDEFC /* Embed App Extensions */,
+				75B38C79233E5B7C006BDEFC /* Embed Foundation Extensions */,
 				759896412341590300DF39AA /* Embed Frameworks */,
 			);
 			buildRules = (
@@ -894,15 +1050,16 @@
 			dependencies = (
 				75530C93233E604300EC557E /* PBXTargetDependency */,
 				75060C5E2B8CEB33006C7B50 /* PBXTargetDependency */,
+				75966334303758B900393938 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				753F586F2E285A6700F4C290 /* KeePassium */,
+				7595724B2FFE9C8F00D2EBA9 /* KeePassium AutoFill Confirmation */,
 			);
 			name = "KeePassium Pro";
 			packageProductDependencies = (
 				75D1C58727B4155E0079E97E /* YubiKit */,
 				F331EF2B2A8509AC0084473D /* Zxcvbn */,
-				7521EAD72E8D55B700016FB8 /* WhatsNewKit */,
 			);
 			productName = KeePassium;
 			productReference = 75B38C81233E5B7C006BDEFC /* KeePassium Pro.app */;
@@ -915,7 +1072,7 @@
 				75D075B028B639D200F02E39 /* Sources */,
 				75D0766B28B639D200F02E39 /* Frameworks */,
 				75D0767128B639D200F02E39 /* Resources */,
-				75D076D028B639D200F02E39 /* Embed App Extensions */,
+				75D076D028B639D200F02E39 /* Embed Foundation Extensions */,
 				75D076D228B639D200F02E39 /* Embed Frameworks */,
 			);
 			buildRules = (
@@ -925,13 +1082,13 @@
 			);
 			fileSystemSynchronizedGroups = (
 				753F586F2E285A6700F4C290 /* KeePassium */,
+				7595724B2FFE9C8F00D2EBA9 /* KeePassium AutoFill Confirmation */,
 			);
 			name = "KeePassium Org";
 			packageProductDependencies = (
 				75D075AE28B639D200F02E39 /* YubiKit */,
 				75D2192E29C4C24800D6F327 /* MSAL */,
 				F331EF2F2A8509BA0084473D /* Zxcvbn */,
-				7521EAD92E8D55BE00016FB8 /* WhatsNewKit */,
 				754A34C92EB0F89C0050FBC4 /* IntuneMAMSwift */,
 			);
 			productName = KeePassium;
@@ -960,6 +1117,25 @@
 			);
 			productName = "KeePassium AutoFill";
 			productReference = 75D7DFBE233E5E310029AD87 /* KeePassium Pro AutoFill.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		F3256CAC2EAE1EB90042DF93 /* KPM AutoFill Confirmation */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F3256CC82EAE1EB90042DF93 /* Build configuration list for PBXNativeTarget "KPM AutoFill Confirmation" */;
+			buildPhases = (
+				F3256CA92EAE1EB90042DF93 /* Sources */,
+				F3256CAA2EAE1EB90042DF93 /* Frameworks */,
+				F3256CAB2EAE1EB90042DF93 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "KPM AutoFill Confirmation";
+			packageProductDependencies = (
+			);
+			productName = "KeePassium Safari Extension iOS";
+			productReference = F3256CAD2EAE1EB90042DF93 /* KPM AutoFill Confirmation.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		F37CAA382A88F7330000EF64 /* KeePassiumTests */ = {
@@ -993,8 +1169,9 @@
 		754BF0732082A6BD00E3A292 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastSwiftUpdateCheck = 1430;
-				LastUpgradeCheck = 1250;
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 2700;
 				ORGANIZATIONNAME = "Andrei Popleteev";
 				TargetAttributes = {
 					75060C542B8CEA84006C7B50 = {
@@ -1053,6 +1230,9 @@
 						LastSwiftMigration = 1150;
 						ProvisioningStyle = Automatic;
 					};
+					F3256CAC2EAE1EB90042DF93 = {
+						CreatedOnToolsVersion = 16.4;
+					};
 					F37CAA382A88F7330000EF64 = {
 						CreatedOnToolsVersion = 14.3.1;
 						TestTargetID = 754BF07A2082A6BD00E3A292;
@@ -1091,7 +1271,6 @@
 				75D1C58427B415480079E97E /* XCRemoteSwiftPackageReference "yubikit-ios" */,
 				75D2192B29C4C23700D6F327 /* XCRemoteSwiftPackageReference "microsoft-authentication-library-for-objc" */,
 				F331EF262A8509860084473D /* XCRemoteSwiftPackageReference "zxcvbn-ios" */,
-				F33344342E844F90002EE262 /* XCRemoteSwiftPackageReference "WhatsNewKit" */,
 				754A34C62EB0F81A0050FBC4 /* XCRemoteSwiftPackageReference "ms-intune-app-sdk-ios" */,
 			);
 			preferredProjectObjectVersion = 48;
@@ -1104,6 +1283,8 @@
 				75B38BEF233E5B7C006BDEFC /* KeePassium Pro */,
 				75D7DF7A233E5E310029AD87 /* KeePassium Pro AutoFill */,
 				75D075AB28B639D200F02E39 /* KeePassium Org */,
+				F3256CAC2EAE1EB90042DF93 /* KPM AutoFill Confirmation */,
+				75966329303757C200393938 /* KPM Pro AutoFill Confirmation */,
 				F37CAA382A88F7330000EF64 /* KeePassiumTests */,
 				75060C542B8CEA84006C7B50 /* MacUtils */,
 			);
@@ -1132,6 +1313,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7596632C303757C200393938 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		75B38C50233E5B7C006BDEFC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1147,6 +1335,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		75D7DFAB233E5E310029AD87 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3256CAB2EAE1EB90042DF93 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1206,6 +1401,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7596632A303757C200393938 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		75B38BF2233E5B7C006BDEFC /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1221,6 +1423,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		75D7DF7B233E5E310029AD87 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3256CA92EAE1EB90042DF93 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1265,6 +1474,16 @@
 			target = 75D7DF7A233E5E310029AD87 /* KeePassium Pro AutoFill */;
 			targetProxy = 75530C92233E604300EC557E /* PBXContainerItemProxy */;
 		};
+		75966334303758B900393938 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 75966329303757C200393938 /* KPM Pro AutoFill Confirmation */;
+			targetProxy = 75966333303758B900393938 /* PBXContainerItemProxy */;
+		};
+		F3256CC42EAE1EB90042DF93 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F3256CAC2EAE1EB90042DF93 /* KPM AutoFill Confirmation */;
+			targetProxy = F3256CC32EAE1EB90042DF93 /* PBXContainerItemProxy */;
+		};
 		F37CAA3E2A88F7330000EF64 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 754BF07A2082A6BD00E3A292 /* KeePassium */;
@@ -1280,12 +1499,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 84W4PHXS24;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2025 KeePassium Labs. All rights reserved.";
 				INFOPLIST_KEY_NSPrincipalClass = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Bundles";
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.keepassium.MacUtils;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1306,12 +1526,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 84W4PHXS24;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2025 KeePassium Labs. All rights reserved.";
 				INFOPLIST_KEY_NSPrincipalClass = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Bundles";
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.keepassium.MacUtils;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1424,8 +1645,9 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
+				COMPILATION_CACHE_ENABLE_CACHING = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 173;
+				CURRENT_PROJECT_VERSION = 177;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1445,13 +1667,14 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				HEADER_SEARCH_PATHS = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				MACOSX_DEPLOYMENT_TARGET = 15.6;
 				MARKETING_VERSION = 2.6;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_LDFLAGS = "";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -1496,7 +1719,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 173;
+				CURRENT_PROJECT_VERSION = 177;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1510,12 +1733,13 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				HEADER_SEARCH_PATHS = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				MACOSX_DEPLOYMENT_TARGET = 15.6;
 				MARKETING_VERSION = 2.6;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				OTHER_LDFLAGS = "";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -1530,7 +1754,6 @@
 			buildSettings = {
 				APP_URL_SCHEME = keepassium;
 				ASSETCATALOG_COMPILER_APPICON_NAME = "app-icon";
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = KeePassium/KeePassium.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "KeePassium/KeePassium-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
@@ -1597,12 +1820,105 @@
 			};
 			name = Release;
 		};
+		7596632E303757C200393938 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 84W4PHXS24;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
+				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
+				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
+				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "KeePassium AutoFill Confirmation/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AutoFill Confirmation Extension";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_EXPORT_SUPPORTED = NO;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.keepassium.ios.pro.AutoFillConfirmationExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7596632F303757C200393938 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 84W4PHXS24;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
+				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
+				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
+				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "KeePassium AutoFill Confirmation/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AutoFill Confirmation Extension";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_EXPORT_SUPPORTED = NO;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.keepassium.ios.pro.AutoFillConfirmationExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		75B38C7F233E5B7C006BDEFC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APP_URL_SCHEME = keepassium.pro;
 				ASSETCATALOG_COMPILER_APPICON_NAME = "app-icon-pro";
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = KeePassium/KeePassium.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "KeePassium/KeePassium-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
@@ -1672,7 +1988,6 @@
 			buildSettings = {
 				APP_URL_SCHEME = keepassium.org;
 				ASSETCATALOG_COMPILER_APPICON_NAME = "app-icon-emm";
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = KeePassium/KeePassiumOrg.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "KeePassium/KeePassiumOrg-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
@@ -1696,7 +2011,6 @@
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.keepassium.intune;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRIP_SWIFT_SYMBOLS = NO;
 				SUPPORTS_MACCATALYST = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG MAIN_APP PREPAID_VERSION INTUNE";
 				SWIFT_OBJC_BRIDGING_HEADER = "KeePassium-Bridging-Header.h";
@@ -1734,7 +2048,6 @@
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.keepassium.intune;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRIP_SWIFT_SYMBOLS = NO;
 				SUPPORTS_MACCATALYST = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "MAIN_APP PREPAID_VERSION INTUNE";
 				SWIFT_OBJC_BRIDGING_HEADER = "KeePassium-Bridging-Header.h";
@@ -1808,6 +2121,100 @@
 			};
 			name = Release;
 		};
+		F3256CC62EAE1EB90042DF93 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 84W4PHXS24;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
+				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
+				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
+				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "KeePassium AutoFill Confirmation/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AutoFill Confirmation Extension";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_EXPORT_SUPPORTED = NO;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.keepassium.ios.AutoFillConfirmationExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F3256CC72EAE1EB90042DF93 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 84W4PHXS24;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
+				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
+				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
+				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "KeePassium AutoFill Confirmation/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AutoFill Confirmation Extension";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_EXPORT_SUPPORTED = NO;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.keepassium.ios.AutoFillConfirmationExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		F37CAA402A88F7330000EF64 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1816,6 +2223,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 84W4PHXS24;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -1837,6 +2245,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 84W4PHXS24;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				MTL_FAST_MATH = YES;
@@ -1888,6 +2297,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		7596632D303757C200393938 /* Build configuration list for PBXNativeTarget "KPM Pro AutoFill Confirmation" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7596632E303757C200393938 /* Debug */,
+				7596632F303757C200393938 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		75B38C7E233E5B7C006BDEFC /* Build configuration list for PBXNativeTarget "KeePassium Pro" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1915,6 +2333,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		F3256CC82EAE1EB90042DF93 /* Build configuration list for PBXNativeTarget "KPM AutoFill Confirmation" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3256CC62EAE1EB90042DF93 /* Debug */,
+				F3256CC72EAE1EB90042DF93 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		F37CAA3F2A88F7330000EF64 /* Build configuration list for PBXNativeTarget "KeePassiumTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1931,7 +2358,7 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/keepassium/ms-intune-app-sdk-ios";
 			requirement = {
-				branch = "keepassium-168";
+				branch = "keepassium-177";
 				kind = branch;
 			};
 		};
@@ -1955,7 +2382,7 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/keepassium/microsoft-authentication-library-for-objc/";
 			requirement = {
-				branch = "keepassium-166";
+				branch = "keepassium-177";
 				kind = branch;
 			};
 		};
@@ -1967,27 +2394,9 @@
 				kind = branch;
 			};
 		};
-		F33344342E844F90002EE262 /* XCRemoteSwiftPackageReference "WhatsNewKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/keepassium/WhatsNewKit";
-			requirement = {
-				branch = "keepassium-166";
-				kind = branch;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		7521EAD72E8D55B700016FB8 /* WhatsNewKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F33344342E844F90002EE262 /* XCRemoteSwiftPackageReference "WhatsNewKit" */;
-			productName = WhatsNewKit;
-		};
-		7521EAD92E8D55BE00016FB8 /* WhatsNewKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F33344342E844F90002EE262 /* XCRemoteSwiftPackageReference "WhatsNewKit" */;
-			productName = WhatsNewKit;
-		};
 		754A34C92EB0F89C0050FBC4 /* IntuneMAMSwift */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 754A34C62EB0F81A0050FBC4 /* XCRemoteSwiftPackageReference "ms-intune-app-sdk-ios" */;
@@ -2047,11 +2456,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F331EF262A8509860084473D /* XCRemoteSwiftPackageReference "zxcvbn-ios" */;
 			productName = Zxcvbn;
-		};
-		F33344352E844F90002EE262 /* WhatsNewKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F33344342E844F90002EE262 /* XCRemoteSwiftPackageReference "WhatsNewKit" */;
-			productName = WhatsNewKit;
 		};
 		F37CAA482A88F7E30000EF64 /* YubiKit */ = {
 			isa = XCSwiftPackageProductDependency;
